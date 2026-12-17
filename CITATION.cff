@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite it as below."
+title: "A racemic blank test for chiral kinetics on a machine-learned formose reaction network: code, derived tables and manuscript"
+authors:
+  - family-names: "Erdoğdu"
+    given-names: "Cem Aykut"
+    affiliation: "Independent researcher"
+version: "1.0.0"
+date-released: "2026-12-17"
+license: MIT
+repository-code: "https://github.com/aykuterd/racemic-blank-test"
+keywords:
+  - homochirality
+  - reaction networks
+  - formose
+  - microkinetic modelling
+  - machine-learned force fields
+  - mirror symmetry
+references:
+  - type: dataset
+    title: "ReactionAtlas public database dump"
+    authors:
+      - family-names: "Gugler"
+        given-names: "Stefan"
+      - family-names: "Eissler"
+        given-names: "Max"
+      - family-names: "Kahouli"
+        given-names: "Khaled"
+      - family-names: "Müller"
+        given-names: "Klaus-Robert"
+    doi: "10.5281/zenodo.21358136"
