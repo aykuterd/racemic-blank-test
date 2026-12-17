@@ -118,7 +118,7 @@ Once the mirror closure is in place, the network can be used for the question th
 
 ## Data and code availability
 
-The ReactionAtlas data are available under CC BY 4.0.[^zenodo] All scripts used in this work (dump extraction, mirror classification, transition-state matching, force-field test, kinetic model with the four treatments, figure generation) and the derived tables are available at https://github.com/aykuterd/racemic-blank-test.
+The ReactionAtlas data are available under CC BY 4.0.[^zenodo] All scripts used in this work (dump extraction, mirror classification, transition-state matching, force-field test, kinetic model with the four treatments, figure generation) and the derived tables are available at https://github.com/aykuterd/racemic-blank-test and archived on Zenodo, doi:10.5281/zenodo.25340964.
 
 ## Acknowledgements
 

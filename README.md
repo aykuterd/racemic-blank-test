@@ -1,5 +1,7 @@
 # A racemic blank test for chiral kinetics on a machine-learned formose reaction network
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25340964.svg)](https://doi.org/10.5281/zenodo.25340964)
+
 Code, derived tables and manuscript for the preprint of the same title
 (Cem Aykut Erdoğdu, 2026). The manuscript is in `makale_A/makale_A.md` and
 `makale_A/makale_A.pdf`.
