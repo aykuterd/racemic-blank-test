@@ -37,6 +37,7 @@ KINETIK_CIKTI=<out> python ayna/kinetik.py <tsv> <reaction-atlas> O S1 S2
 KINETIK_CIKTI=<out>/M python ayna/kinetik.py <tsv> <reaction-atlas> M
 python ayna/ortak_kume.py <data>                      # O vs S1 on common pairs (<data> holds tsv/, ra/, kinetik_cikti/)
 python ayna/artan_ciftler.py <tsv> <reaction-atlas> <out>
+python ayna/hakem_analizleri.py <tsv> <reaction-atlas> <out>     # barrier sources, equilibrium ee, ee clusters
 python makale_A/sekiller.py <tsv> <out>               # figures and numbers
 python makale_A/pdf_yap.py                            # manuscript PDF (uses Google Chrome headless)
 ```

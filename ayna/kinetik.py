@@ -75,7 +75,8 @@ def kayitlar(klasor):
                 elle.append((rc, pc, f(r["manual_k_fwd"]), f(r["manual_k_bwd"])))
             continue
         bf, bb = f(r["barrier_forward_separated_pbe0"]), f(r["barrier_backward_separated_pbe0"])
-        if bf is None or bb is None:
+        pbe0 = bf is not None and bb is not None
+        if not pbe0:
             bf, bb = f(r["barrier_forward"]), f(r["barrier_backward"])
         if bf is None or bb is None:
             continue
@@ -86,7 +87,7 @@ def kayitlar(klasor):
         k = frozenset((tuple(sorted(rc.items())), tuple(sorted(pc.items()))))
         if k in en_iyi and en_iyi[k]["min"] <= min(bf, bb):
             continue
-        en_iyi[k] = {"rc": rc, "pc": pc, "bf": bf, "bb": bb, "min": min(bf, bb)}
+        en_iyi[k] = {"rc": rc, "pc": pc, "bf": bf, "bb": bb, "min": min(bf, bb), "pbe0": pbe0}
     for e in en_iyi.values():
         e["kf"], e["kb"] = _eyring_rate(e["bf"], SICAKLIK), _eyring_rate(e["bb"], SICAKLIK)
     return en_iyi, elle
