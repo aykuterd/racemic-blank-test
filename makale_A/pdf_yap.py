@@ -47,6 +47,9 @@ figcaption {{ font-size: 9.5pt; text-align: justify; margin-top: 4pt; }}
 .footnote {{ font-size: 9.5pt; }}
 .footnote hr, .footnote-backref {{ display: none; }}
 code {{ font-size: 9.5pt; }}
+table {{ border-collapse: collapse; font-size: 8.5pt; margin: 8pt auto; page-break-inside: avoid; }}
+th, td {{ border-bottom: 0.5pt solid #999; padding: 2pt 5pt; text-align: left; vertical-align: top; }}
+th {{ border-bottom: 1pt solid #191919; }}
 </style></head><body>
 <h1>{m['title']}</h1><p class="yazar">{m['author']}</p><p class="tarih">{m['date']}</p>
 {html}

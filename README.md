@@ -1,4 +1,4 @@
-# A racemic blank test for chiral kinetics on a machine-learned formose reaction network
+# A racemic blank test for chiral kinetics on a machine-learned formose reaction network: an audit of ReactionAtlas
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25340964.svg)](https://doi.org/10.5281/zenodo.25340964)
 
@@ -38,6 +38,9 @@ KINETIK_CIKTI=<out>/M python ayna/kinetik.py <tsv> <reaction-atlas> M
 python ayna/ortak_kume.py <data>                      # O vs S1 on common pairs (<data> holds tsv/, ra/, kinetik_cikti/)
 python ayna/artan_ciftler.py <tsv> <reaction-atlas> <out>
 python ayna/hakem_analizleri.py <tsv> <reaction-atlas> <out>     # barrier sources, equilibrium ee, ee clusters
+python ayna/vektor_alani.py <tsv> <reaction-atlas>                # direct audit of the kinetic vector field (Table 1)
+python ayna/ortak_envanter.py <tsv> <reaction-atlas> <out>       # treatments on a common species list
+python ayna/revizyon_analizleri.py <tsv> <reaction-atlas> <out>  # cutoff sensitivity, InChI check, detailed balance, sugars
 python makale_A/sekiller.py <tsv> <out>               # figures and numbers
 python makale_A/pdf_yap.py                            # manuscript PDF (uses Google Chrome headless)
 ```
