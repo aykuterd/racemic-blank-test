@@ -1,0 +1,64 @@
+"""makale_A.md -> makale_A.html -> makale_A.pdf (Chrome headless, MathJax).
+
+Kullanım: python makale_A/pdf_yap.py   (markdown + pymdown-extensions gerekir)
+"""
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import markdown
+import yaml
+
+D = Path(__file__).resolve().parent
+CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+
+metin = (D / "makale_A.md").read_text()
+_, bas, govde = metin.split("---\n", 2)
+m = yaml.safe_load(bas)
+
+html = markdown.markdown(
+    govde,
+    extensions=["footnotes", "tables", "pymdownx.arithmatex"],
+    extension_configs={"pymdownx.arithmatex": {"generic": True}},
+)
+# ![alt](src) -> numaralı şekil + altyazı
+html = re.sub(
+    r'<p><img alt="([^"]*)" src="([^"]*)"\s*/?></p>',
+    lambda g: f'<figure><img src="{g[2]}"><figcaption>{g[1]}</figcaption></figure>',
+    html,
+)
+
+sayfa = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>{m['title']}</title>
+<script>window.MathJax={{tex:{{inlineMath:[['\\\\(','\\\\)']],displayMath:[['\\\\[','\\\\]']]}}}};</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+@page {{ size: A4; margin: 22mm 20mm; }}
+body {{ font-family: "Times New Roman", Times, serif; font-size: 11pt; line-height: 1.45; color: #191919; }}
+h1 {{ font-size: 17pt; text-align: center; margin: 0 0 6pt; }}
+.yazar, .tarih {{ text-align: center; margin: 2pt 0; }}
+.tarih {{ color: #666; font-size: 10pt; margin-bottom: 14pt; }}
+h2 {{ font-size: 13pt; margin: 16pt 0 6pt; }}
+h3 {{ font-size: 11.5pt; font-style: italic; margin: 12pt 0 4pt; }}
+p {{ text-align: justify; margin: 0 0 7pt; }}
+figure {{ margin: 10pt 0; page-break-inside: avoid; text-align: center; }}
+figure img {{ max-width: 100%; max-height: 105mm; }}
+figcaption {{ font-size: 9.5pt; text-align: justify; margin-top: 4pt; }}
+.footnote {{ font-size: 9.5pt; }}
+.footnote hr, .footnote-backref {{ display: none; }}
+code {{ font-size: 9.5pt; }}
+</style></head><body>
+<h1>{m['title']}</h1><p class="yazar">{m['author']}</p><p class="tarih">{m['date']}</p>
+{html}
+</body></html>"""
+
+h = D / "makale_A.html"
+h.write_text(sayfa)
+pdf = D / "makale_A.pdf"
+subprocess.run(
+    [CHROME, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
+     "--virtual-time-budget=20000", f"--print-to-pdf={pdf}", h.as_uri()],
+    check=True, capture_output=True,
+)
+print(pdf, pdf.stat().st_size, "bayt")
+sys.exit(0)

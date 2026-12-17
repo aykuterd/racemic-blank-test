@@ -1,0 +1,8 @@
+numpy
+scipy
+matplotlib
+rdkit
+markdown
+pymdown-extensions
+pyyaml
+numba

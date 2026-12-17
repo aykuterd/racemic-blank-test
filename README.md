@@ -1,0 +1,54 @@
+# A racemic blank test for chiral kinetics on a machine-learned formose reaction network
+
+Code, derived tables and manuscript for the preprint of the same title
+(Cem Aykut Erdoğdu, 2026). The manuscript is in `makale_A/makale_A.md` and
+`makale_A/makale_A.pdf`.
+
+The analysis audits the mirror symmetry of the ReactionAtlas formose network
+(Gugler, Eissler, Kahouli and Müller, arXiv:2606.30778) and runs a racemic
+blank test with its microkinetic model under four data treatments:
+O (data as they are), S1 (energies of existing mirror pairs symmetrised),
+M (missing mirror reactions added) and S2 (both).
+
+Script comments and console output are in Turkish; the manuscript is in English.
+
+## Input data (not included)
+
+- ReactionAtlas public dump, `reaction-atlas-public-20260714.sql.gz`,
+  Zenodo doi:10.5281/zenodo.21358136 (CC BY 4.0, about 27 GB).
+- ReactionAtlas code, https://github.com/mx-e/reaction-atlas, commit `d8e0ea2`
+  (needed for the kinetic kernels and for MD-ET).
+
+## Steps
+
+```
+pip install -r requirements.txt
+
+python ayna/ayikla.py <dump.sql.gz> <tsv>             # stream 4 tables to TSV
+python ayna/ayna_denetimi.py                          # compound-level mirror audit
+python ayna/reaksiyon_denetimi.py <tsv>               # reaction mirror classes, barrier differences
+python ayna/geometri.py <dump.sql.gz> <tsv>           # transition-state geometry matching
+python ayna/geometri.py <dump.sql.gz> <tsv> akiral    # chiral TSs of achiral reactions
+<md-et python> ayna/ml_ayna_sinamasi.py <tsv>/ts_geometri.pkl 500   # MD-ET reflection/rotation test
+
+KINETIK_CIKTI=<out> python ayna/kinetik.py <tsv> <reaction-atlas> O S1 S2
+KINETIK_CIKTI=<out>/M python ayna/kinetik.py <tsv> <reaction-atlas> M
+python ayna/ortak_kume.py <data>                      # O vs S1 on common pairs (<data> holds tsv/, ra/, kinetik_cikti/)
+python ayna/artan_ciftler.py <tsv> <reaction-atlas> <out>
+python makale_A/sekiller.py <tsv> <out>               # figures and numbers
+python makale_A/pdf_yap.py                            # manuscript PDF (uses Google Chrome headless)
+```
+
+Each kinetic run integrates to 10^8 s and takes 45 to 80 minutes on a laptop.
+
+## Included results
+
+- `ayna/sonuclar/`: per-compound, per-reaction and per-transition-state tables.
+- `results/kinetik/`: ee time series and summaries for O, S1, S2 (`kinetik_*.npz`,
+  `kinetik_ee.csv`) and M (`M/`), so the figures can be redrawn without rerunning the kinetics.
+- `makale_A/sekiller/`: Figures 1 to 4 (PNG and PDF), `makale_A/sayilar.txt`: numbers quoted in the text.
+
+## License
+
+Code: MIT (see `LICENSE`). Manuscript text, figures and derived tables: CC BY 4.0.
+The derived tables are computed from ReactionAtlas data (CC BY 4.0, Gugler et al.).

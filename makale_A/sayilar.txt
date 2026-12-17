@@ -1,0 +1,18 @@
+compounds 12542, chiral 6324, mirror missing 3286 (52.0%)
+missing by C count: C2 16.7% (n=12), C3 27.5% (n=411), C4 41.9% (n=3616), C5 72.4% (n=2285)
+lowest-barrier |diff| MD-ET: n=2102, median 2.15, P90 10.38, max 63.59, >2.29 kcal/mol: 48.3%, >1 kcal/mol: 68.0%
+lowest-barrier |diff| PBE0: n=2112, median 2.63, P90 15.87, max 58.52, >2.29 kcal/mol: 52.6%, >1 kcal/mol: 67.7%
+TS sides: 12871; mirror TS found (RMSD<0.1 Å): 27.1%, <0.01 Å: 2.9%, <1 Å: 81.9%, no graph match: 8.5%
+MD-ET |ΔE_TS| median by RMSD bin: [0.001–0.01) 0.192 (n=373), [0.01–0.03) 0.228 (n=1059), [0.03–0.1) 0.633 (n=2057), [0.1–0.3) 1.906 (n=2502), [0.3–1) 3.221 (n=4549)
+PBE0 |ΔE_TS| median by RMSD bin: [0.001–0.01) 0.037 (n=371), [0.01–0.03) 0.072 (n=1059), [0.03–0.1) 0.584 (n=2054), [0.1–0.3) 2.521 (n=2498), [0.3–1) 4.984 (n=4544)
+O t=1e8 s: pairs 1265, median |ee| 0.346, >10% 70.8%, weighted 0.42
+M t=1e8 s: pairs 3237, median |ee| 0.000, >10% 12.9%, weighted 0.0847
+S1 t=1e8 s: pairs 1237, median |ee| 0.144, >10% 52.5%, weighted 0.284
+S2 t=1e8 s: pairs 3214, median |ee| 0.000, >10% 0.0%, weighted 4.94e-16
+S1 vs O |ee| decreased: n=447, median unmatched share 0.50, no unmatched reaction 7.4%, no matched 2.5%, median |ee_O| 0.417, median |ee_S1| 0.000
+S1 vs O |ee| increased: n=74, median unmatched share 0.56, no unmatched reaction 0.0%, no matched 14.9%, median |ee_O| 0.207, median |ee_S1| 0.334
+S1 vs O unchanged (±0.01): n=716, median unmatched share 0.73, no unmatched reaction 3.1%, no matched 43.0%, median |ee_O| 0.333, median |ee_S1| 0.333
+common O/S1/M pairs 1138: median |ee| O 0.332, S1 0.082, M 0.003; >10%: O 67.8%, S1 48.7%, M 32.2%
+  |ee| decreased: median |ee_M| 0.247 (O 0.413, S1 0.000)
+  |ee| increased: median |ee_M| 0.035 (O 0.211, S1 0.334)
+  unchanged (±0.01): median |ee_M| 0.000 (O 0.281, S1 0.280)
