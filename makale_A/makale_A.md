@@ -124,6 +124,10 @@ The ReactionAtlas data are available under CC BY 4.0.[^zenodo] All scripts used 
 
 We thank the ReactionAtlas authors for releasing their network, code and force field openly; this audit would not have been possible otherwise.
 
+## Use of AI tools
+
+The author used Claude (Anthropic; Claude Opus 5.5, through Claude Code) to write and run the analysis code, to search and read the literature and to draft and edit the manuscript. The author directed the study, checked the results and the text, and takes full responsibility for the content. No AI tool is listed as an author.
+
 ## References
 
 [^unsleber]: J. P. Unsleber and M. Reiher, "The exploration of chemical reaction networks", *Annu. Rev. Phys. Chem.* **71**, 121–142 (2020), doi:10.1146/annurev-physchem-071119-040123.
