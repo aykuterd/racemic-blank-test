@@ -95,13 +95,14 @@ def sekil1(tsv):
         SAYI.append(f"lowest-barrier |diff| {ad}: n={len(d)}, {yuzdelik(d)}, "
                     f">{ON_KAT_500:.2f} kcal/mol: {100*np.mean(d > ON_KAT_500):.1f}%, "
                     f">1 kcal/mol: {100*np.mean(d > 1):.1f}%")
+        a2.plot(np.median(d), 0, marker="v", markersize=7, color=renk, clip_on=False, zorder=5)
     a2.axvline(ON_KAT_500, color=IKINCIL, linestyle="--", linewidth=1)
     a2.set_ylim(0, a2.get_ylim()[1] * 1.3)
     a2.text(ON_KAT_500 * 1.1, a2.get_ylim()[1] * 0.97, "10× rate at 500 K", va="top", fontsize=7.5,
             color=IKINCIL)
     a2.set_xscale("log")
     a2.set_xlabel("|ΔE‡| between mirror-related reactions (kcal/mol)")
-    a2.set_ylabel("reaction pairs")
+    a2.set_ylabel("reaction pairs (triangles: medians)")
     a2.legend(loc="upper left", fontsize=7.5, bbox_to_anchor=(0, 0.88))
     a2.set_title("b", loc="left", fontweight="bold")
     fig.tight_layout()
@@ -117,8 +118,11 @@ def sekil2():
                 f"no graph match: {100*np.mean(np.isnan(r)):.1f}%")
     sinir = [0.001, 0.01, 0.03, 0.1, 0.3, 1.0]
     etiket = [f"{a:g}–{b:g}" for a, b in zip(sinir[:-1], sinir[1:])]
-    fig, ax = plt.subplots(figsize=(3.6, 2.7))
+    fig, ax = plt.subplots(figsize=(3.8, 3.0))
     x = np.arange(len(etiket))
+    ax.axvline(2.5, color=IKINCIL, linestyle="--", linewidth=1)  # 0,1 Å = eşleşme eşiği
+    ax.text(2.55, 0.97, "0.1 Å matching\ncutoff", transform=ax.get_xaxis_transform(), va="top",
+            fontsize=7, color=IKINCIL)
     for kol, renk, ad, kay in (("ml_ts_enerji_farki_kcal", MAVI, "MD-ET", -0.1),
                                ("pbe0_ts_enerji_farki_kcal", TURUNCU, "PBE0", 0.1)):
         e = np.array([abs(float(x[kol])) if x[kol] else np.nan for x in ts])
@@ -133,7 +137,8 @@ def sekil2():
         SAYI.append(f"{ad} |ΔE_TS| median by RMSD bin: " +
                     ", ".join(f"[{l}) {m:.3f} (n={k})" for l, m, k in zip(etiket, med, n)))
     ax.set_yscale("log")
-    ax.set_xticks(x, etiket, rotation=30)
+    nler = [int(((r >= a) & (r < b)).sum()) for a, b in zip(sinir[:-1], sinir[1:])]
+    ax.set_xticks(x, [f"{e}\nn={k:,}" for e, k in zip(etiket, nler)], fontsize=7)
     ax.set_xlabel("RMSD to mirrored partner TS (Å)")
     ax.set_ylabel("|E(TS) − E(mirror TS)| (kcal/mol)")
     ax.legend(loc="upper left", fontsize=7.5)
@@ -157,8 +162,9 @@ def sekil3(kin):
         t = np.array([float(x["t_s"]) for x in s])
         g10 = np.array([100 * float(x["oran_gt_10yuzde"]) for x in s])
         w = np.maximum([float(x["ee_agirlikli"]) for x in s], 1e-18)
-        a1.plot(t, g10, color=renk, label=et)
-        a2.plot(t, w, color=renk, label=et)
+        ls = "--" if ad == "S1" else "-"
+        a1.plot(t, g10, color=renk, label=et, linestyle=ls)
+        a2.plot(t, w, color=renk, label=et, linestyle=ls)
         son = s[-1]
         SAYI.append(f"{ad} t=1e8 s: pairs {son['cift']}, median |ee| {float(son['ee_medyan']):.3f}, "
                     f">10% {100*float(son['oran_gt_10yuzde']):.1f}%, weighted {float(son['ee_agirlikli']):.3g}")
@@ -173,7 +179,15 @@ def sekil3(kin):
     a2.set_title("b", loc="left", fontweight="bold")
     a2.set_ylim(1e-18, 1)
     a2.axhspan(1e-18, 1e-14, color=IZGARA, zorder=0)
-    a2.text(2e-6, 2e-16, "floating-point zero", fontsize=7.5, color=IKINCIL, va="center")
+    a2.text(2e-6, 2e-16, "round-off level (< 10$^{-14}$)", fontsize=7.5, color=IKINCIL, va="center")
+    ins = a2.inset_axes([0.14, 0.34, 0.52, 0.30])  # O, S1, M doğrusal ölçekte ayrışsın
+    for ad, renk, et in sen[:3]:
+        s_ = [x for x in satir if x["senaryo"] == ad]
+        ins.plot([float(x["t_s"]) for x in s_], [float(x["ee_agirlikli"]) for x in s_], color=renk,
+                 linewidth=1.5, linestyle="--" if ad == "S1" else "-")
+    ins.set_xscale("log"); ins.set_ylim(0, 0.5)
+    ins.tick_params(labelsize=6.5, length=2); ins.set_title("linear scale", fontsize=7, pad=2)
+    ins.grid(False)
     h, l = a1.get_legend_handles_labels()
     fig.legend(h, l, loc="lower center", ncol=4, fontsize=7.5, bbox_to_anchor=(0.5, -0.04))
     fig.tight_layout(rect=(0, 0.07, 1, 1))
@@ -194,7 +208,7 @@ def sekil4():
     fig, ax = plt.subplots(figsize=(3.6, 3.3))
     for et, s, renk in grup:
         pay = np.median(na[s] / np.maximum(ne[s] + na[s], 1))
-        ax.scatter(eo[s], es[s], s=9, color=renk, alpha=0.55, linewidths=0,
+        ax.scatter(eo[s], es[s], s=7, color=renk, alpha=0.3, linewidths=0,
                    label=f"{et} (n = {s.sum()})")
         SAYI.append(f"S1 vs O {et}: n={s.sum()}, median unmatched share {pay:.2f}, "
                     f"no unmatched reaction {100*np.mean(na[s] == 0):.1f}%, no matched {100*np.mean(ne[s] == 0):.1f}%, "

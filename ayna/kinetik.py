@@ -42,7 +42,11 @@ from reaksiyon_denetimi import SONUC, taraflar, tsv  # noqa: E402
 
 # Çıktı klasörü (ara kayıt, csv); KINETIK_CIKTI ile harici diske yönlendirilir
 CIKTI = Path(os.environ.get("KINETIK_CIKTI", SONUC))
-SICAKLIK = 500.0  # K, ReactionAtlas varsayılanı
+SICAKLIK = float(os.environ.get("KINETIK_T", 500))  # K, ReactionAtlas varsayılanı
+# Duyarlılık koşuları için (varsayılanlar makaledeki ana koşu)
+RTOL = float(os.environ.get("KINETIK_RTOL", 1e-6))
+ATOL = float(os.environ.get("KINETIK_ATOL", 1e-14))
+BASLANGIC = os.environ.get("KINETIK_BASLANGIC", "esit")  # "tohum": yalnız ReactionAtlas tohumları
 
 
 def ayna_smi(s, onbellek={}):
@@ -100,11 +104,14 @@ def aynala_kayit(e):
     return k, dict(e, rc=rc, pc=pc)
 
 
-def simetrize(en_iyi, ekle, enerji=True):
+def simetrize(en_iyi, ekle, enerji=True, enant_duzelt=True, ortalama=False):
     """S1 (ekle=False): iki tarafı da olan çiftlerde iki taraf da en iyi kaydı alır.
     S2 (ekle=True): ayrıca eksik aynalar eklenir.
     Her ikisinde enantiyomerleşme tepkimeleri kf = kb yapılır.
-    enerji=False (M): mevcut çiftlerin enerjilerine dokunulmaz; yalnız eksik aynalar eklenir."""
+    enerji=False (M): mevcut çiftlerin enerjilerine dokunulmaz; yalnız eksik aynalar eklenir.
+    enant_duzelt=False (S1nk): enantiyomerleşmede kf = kb yapılmaz.
+    ortalama=True (S1ort, S2ort): çiftte en düşük kayıt yerine iki tarafın enerji ortalaması
+    (hız sabitlerinin geometrik ortalaması)."""
     yeni = dict(en_iyi)
     degisen = eklenen = enant = 0
     for k, e in en_iyi.items():
@@ -113,13 +120,18 @@ def simetrize(en_iyi, ekle, enerji=True):
             # Kendi aynası olan tepkime: akiral, ya da enantiyomerleşme (R <-> S). İkincisinde
             # iki enantiyomerin enerjisi eşit olmalı; kf = kb. Veride ML geometrisinden gelen
             # enerji farkı var (kf/kb ≈ 1e-3 .. 1e2) ve S2'de yapay ee üretiyordu.
-            if enerji and ae["rc"] != e["rc"]:
+            if enerji and enant_duzelt and ae["rc"] != e["rc"]:
                 kort = math.sqrt(e["kf"] * e["kb"])
                 yeni[k] = dict(e, kf=kort, kb=kort)
                 enant += 1
             continue
         if ak in en_iyi:
-            if enerji and e["min"] < en_iyi[ak]["min"]:
+            if enerji and ortalama:
+                o = en_iyi[ak]
+                of, ob = (o["kf"], o["kb"]) if o["rc"] == ae["rc"] else (o["kb"], o["kf"])
+                yeni[ak] = dict(ae, kf=math.sqrt(ae["kf"] * of), kb=math.sqrt(ae["kb"] * ob))
+                degisen += 1
+            elif enerji and e["min"] < en_iyi[ak]["min"]:
                 yeni[ak] = ae
                 degisen += 1
         elif ekle:
@@ -192,7 +204,7 @@ def coz(model, ad, t_max=1e8):
         if t_b <= ts[-1]:
             continue
         s = solve_ivp(rhs, (ts[-1], t_b), ys[-1], method="BDF", jac=jac,
-                      rtol=1e-6, atol=1e-14, first_step=min(1e-10, (t_b - ts[-1]) / 10))
+                      rtol=RTOL, atol=ATOL, first_step=min(1e-10, (t_b - ts[-1]) / 10))
         # ReactionAtlas 1e-10/1e-12; t≈30 s'de takıldı
         if not s.success:
             durum = f"t = {s.t[-1]:.1e} s'de durdu: {s.message}"
@@ -237,8 +249,14 @@ def main(klasor, depo, senaryolar):
         if ad == "O":
             veri, deg, ekl = en_iyi, 0, 0
         else:
-            veri, deg, ekl = simetrize(en_iyi, ekle=(ad in ("S2", "M")), enerji=(ad != "M"))
+            veri, deg, ekl = simetrize(en_iyi, ekle=ad.startswith(("S2", "M")), enerji=(ad != "M"),
+                                       enant_duzelt=(ad != "S1nk"), ortalama=ad.endswith("ort"))
         model = model_kur(veri, elle)
+        if BASLANGIC == "tohum":
+            from packages.kinetics.initial_conditions import DEFAULT_INITIAL_CONCS as tohum
+            model.initial_concs = np.array([tohum.get(s, 0.0) for s in model.smiles_list])
+            print(f"  yalnız tohum başlangıcı: {(model.initial_concs > 0).sum()} tür", flush=True)
+        print(f"  T = {SICAKLIK} K, rtol = {RTOL}, atol = {ATOL}, başlangıç = {BASLANGIC}", flush=True)
         t0 = time.perf_counter()
         sol = coz(model, ad)
         sure = time.perf_counter() - t0
