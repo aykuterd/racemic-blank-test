@@ -47,6 +47,10 @@ SICAKLIK = float(os.environ.get("KINETIK_T", 500))  # K, ReactionAtlas varsayıl
 RTOL = float(os.environ.get("KINETIK_RTOL", 1e-6))
 ATOL = float(os.environ.get("KINETIK_ATOL", 1e-14))
 BASLANGIC = os.environ.get("KINETIK_BASLANGIC", "esit")  # "tohum": yalnız ReactionAtlas tohumları
+TABAN = float(os.environ.get("KINETIK_TABAN", 0))  # tohum başlangıcında öbür türlerin derişimi (M)
+YONTEM = os.environ.get("KINETIK_YONTEM", "BDF")  # "Radau": BDF çökerse
+GORELI = float(os.environ.get("KINETIK_ADIM_GORELI", 0))  # ilk adım >= bu oran x t (0: ana koşudaki gibi 1e-10 s)
+KLIP = os.environ.get("KINETIK_KLIP", "0") == "1"  # hız ve Jacobian negatif derişimi 0 sayar
 
 
 def ayna_smi(s, onbellek={}):
@@ -177,6 +181,7 @@ def coz(model, ad, t_max=1e8):
             print(f"    ilerleme %{yuzde:5.1f}  simülasyon t = {t:.1e} s  "
                   f"geçen {simdi - t0:.0f} s", flush=True)
         out = np.zeros(ns)
+        y = np.maximum(y, 0) if KLIP else y
         a["compute_rhs"](y, out, a["k_fwd"], a["k_bwd"], a["rs"], a["rsc"], a["rp"], a["ps"],
                          a["psc"], a["pp"], a["S_data"], a["S_indices"], a["S_indptr"],
                          ns, a["n_reactions"])
@@ -184,6 +189,7 @@ def coz(model, ad, t_max=1e8):
 
     def jac(t, y):
         d = np.zeros(a["jac_nnz"])
+        y = np.maximum(y, 0) if KLIP else y
         a["compute_jacobian"](y, d, a["k_fwd"], a["k_bwd"], a["rs"], a["rsc"], a["rp"], a["ps"],
                               a["psc"], a["pp"], a["snet_col_idx"], a["snet_col_val"],
                               a["snet_col_ptr"], a["jac_lookup"], ns, a["n_reactions"])
@@ -203,8 +209,8 @@ def coz(model, ad, t_max=1e8):
     for t_b in [10.0 ** e for e in range(-6, int(math.log10(t_max)) + 1)]:
         if t_b <= ts[-1]:
             continue
-        s = solve_ivp(rhs, (ts[-1], t_b), ys[-1], method="BDF", jac=jac,
-                      rtol=RTOL, atol=ATOL, first_step=min(1e-10, (t_b - ts[-1]) / 10))
+        s = solve_ivp(rhs, (ts[-1], t_b), ys[-1], method=YONTEM, jac=jac,
+                      rtol=RTOL, atol=ATOL, first_step=min(max(1e-10, GORELI * ts[-1]), (t_b - ts[-1]) / 10))
         # ReactionAtlas 1e-10/1e-12; t≈30 s'de takıldı
         if not s.success:
             durum = f"t = {s.t[-1]:.1e} s'de durdu: {s.message}"
@@ -254,9 +260,10 @@ def main(klasor, depo, senaryolar):
         model = model_kur(veri, elle)
         if BASLANGIC == "tohum":
             from packages.kinetics.initial_conditions import DEFAULT_INITIAL_CONCS as tohum
-            model.initial_concs = np.array([tohum.get(s, 0.0) for s in model.smiles_list])
+            model.initial_concs = np.array([tohum.get(s, TABAN) for s in model.smiles_list])
             print(f"  yalnız tohum başlangıcı: {(model.initial_concs > 0).sum()} tür", flush=True)
-        print(f"  T = {SICAKLIK} K, rtol = {RTOL}, atol = {ATOL}, başlangıç = {BASLANGIC}", flush=True)
+        print(f"  T = {SICAKLIK} K, rtol = {RTOL}, atol = {ATOL}, başlangıç = {BASLANGIC}, taban = {TABAN}, "
+              f"yöntem = {YONTEM}, negatifleri kırp = {KLIP}", flush=True)
         t0 = time.perf_counter()
         sol = coz(model, ad)
         sure = time.perf_counter() - t0
