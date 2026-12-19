@@ -1,6 +1,6 @@
 ---
 title: "A racemic blank test for chiral kinetics on a machine-learned formose reaction network: an audit of ReactionAtlas"
-author: "Cem Aykut Erdoğdu, Independent researcher, aykuterd@gmail.com"
+author: "Cem Aykut Erdoğdu, Independent researcher, aykuterd@gmail.com, ORCID 0009-0007-7033-6422"
 date: "19 December 2026"
 ---
 
