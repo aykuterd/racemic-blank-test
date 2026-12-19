@@ -5,8 +5,8 @@ authors:
   - family-names: "Erdoğdu"
     given-names: "Cem Aykut"
     affiliation: "Independent researcher"
-version: "1.0.0"
-date-released: "2026-12-17"
+version: "1.1.0"
+date-released: "2026-12-19"
 license: MIT
 repository-code: "https://github.com/aykuterd/racemic-blank-test"
 keywords:

@@ -23,6 +23,7 @@ seyrek (CSC) verilmesi (yoğun 12k x 12k çözücü pratikte bitmez).
        enerji simetrizesi {yok, var} x ayna kapanışı {yok, var}.
 """
 
+import hashlib
 import math
 import os
 import sys
@@ -46,7 +47,8 @@ SICAKLIK = float(os.environ.get("KINETIK_T", 500))  # K, ReactionAtlas varsayıl
 # Duyarlılık koşuları için (varsayılanlar makaledeki ana koşu)
 RTOL = float(os.environ.get("KINETIK_RTOL", 1e-6))
 ATOL = float(os.environ.get("KINETIK_ATOL", 1e-14))
-BASLANGIC = os.environ.get("KINETIK_BASLANGIC", "esit")  # "tohum": yalnız ReactionAtlas tohumları
+BASLANGIC = os.environ.get("KINETIK_BASLANGIC", "esit")  # "tohum": yalnız ReactionAtlas tohumları; "rastgele"
+C0 = float(os.environ.get("KINETIK_C0", 1e-3))  # "esit" başlangıcında her türün derişimi (M)
 TABAN = float(os.environ.get("KINETIK_TABAN", 0))  # tohum başlangıcında öbür türlerin derişimi (M)
 YONTEM = os.environ.get("KINETIK_YONTEM", "BDF")  # "Radau": BDF çökerse
 GORELI = float(os.environ.get("KINETIK_ADIM_GORELI", 0))  # ilk adım >= bu oran x t (0: ana koşudaki gibi 1e-10 s)
@@ -60,6 +62,19 @@ def ayna_smi(s, onbellek={}):
         am = aynala(m) if m else None
         onbellek[s] = kanonik(am) if am else s
     return onbellek[s]
+
+
+def baslangic(turler, tur=None, c0=None):
+    """Tam rasemik başlangıç vektörü. "rastgele": her tür için 1e-4..1e-2 M (log-düzgün), değer
+    türün ve aynasının ortak adından üretilir: c_R = c_S, ve dört senaryoda aynı."""
+    tur, c0 = tur or BASLANGIC, c0 or C0
+    if tur != "rastgele":
+        return np.full(len(turler), c0)
+    def deger(s):
+        ad = min(s, ayna_smi(s)).encode()
+        u = int.from_bytes(hashlib.sha256(ad).digest()[:8], "big") / 2 ** 64
+        return 10 ** (-4 + 2 * u)
+    return np.array([deger(s) for s in turler])
 
 
 def kayitlar(klasor):
@@ -258,11 +273,13 @@ def main(klasor, depo, senaryolar):
             veri, deg, ekl = simetrize(en_iyi, ekle=ad.startswith(("S2", "M")), enerji=(ad != "M"),
                                        enant_duzelt=(ad != "S1nk"), ortalama=ad.endswith("ort"))
         model = model_kur(veri, elle)
-        if BASLANGIC == "tohum":
+        if BASLANGIC != "tohum":
+            model.initial_concs = baslangic(model.smiles_list)
+        else:
             from packages.kinetics.initial_conditions import DEFAULT_INITIAL_CONCS as tohum
             model.initial_concs = np.array([tohum.get(s, TABAN) for s in model.smiles_list])
             print(f"  yalnız tohum başlangıcı: {(model.initial_concs > 0).sum()} tür", flush=True)
-        print(f"  T = {SICAKLIK} K, rtol = {RTOL}, atol = {ATOL}, başlangıç = {BASLANGIC}, taban = {TABAN}, "
+        print(f"  T = {SICAKLIK} K, rtol = {RTOL}, atol = {ATOL}, başlangıç = {BASLANGIC}, c0 = {C0}, taban = {TABAN}, "
               f"yöntem = {YONTEM}, negatifleri kırp = {KLIP}", flush=True)
         t0 = time.perf_counter()
         sol = coz(model, ad)

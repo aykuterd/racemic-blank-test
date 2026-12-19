@@ -1,6 +1,6 @@
 # A racemic blank test for chiral kinetics on a machine-learned formose reaction network: an audit of ReactionAtlas
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25340964.svg)](https://doi.org/10.5281/zenodo.25340964)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25340963.svg)](https://doi.org/10.5281/zenodo.25340963)
 
 Code, derived tables and manuscript for the preprint of the same title
 (Cem Aykut Erdoğdu, 2026). The manuscript is in `makale_A/makale_A.md` and
@@ -41,6 +41,10 @@ python ayna/hakem_analizleri.py <tsv> <reaction-atlas> <out>     # barrier sourc
 python ayna/vektor_alani.py <tsv> <reaction-atlas>                # direct audit of the kinetic vector field (Table 1)
 python ayna/ortak_envanter.py <tsv> <reaction-atlas> <out>       # treatments on a common species list
 python ayna/revizyon_analizleri.py <tsv> <reaction-atlas> <out>  # cutoff sensitivity, InChI check, detailed balance, sugars
+bash ayna/duyarlilik_yuk.sh                                    # 0.1 mM and random racemic start (set V inside)
+python ayna/duyarlilik_ozet.py <tsv> <reaction-atlas> <out>      # summary of all sensitivity runs
+python ayna/kesin_denetim.py <tsv> <reaction-atlas>              # exact coefficient test and builder parity
+python ayna/esik_duyarliligi.py <tsv> <reaction-atlas> <out>     # concentration-threshold sensitivity
 python makale_A/sekiller.py <tsv> <out>               # figures and numbers
 python makale_A/pdf_yap.py                            # manuscript PDF (uses Google Chrome headless)
 ```
@@ -52,6 +56,7 @@ Each kinetic run integrates to 10^8 s and takes 45 to 80 minutes on a laptop.
 - `ayna/sonuclar/`: per-compound, per-reaction and per-transition-state tables.
 - `results/kinetik/`: ee time series and summaries for O, S1, S2 (`kinetik_*.npz`,
   `kinetik_ee.csv`) and M (`M/`), so the figures can be redrawn without rerunning the kinetics.
+- `results/duyarlilik/`: ee summaries of the sensitivity runs.
 - `makale_A/sekiller/`: Figures 1 to 4 (PNG and PDF), `makale_A/sayilar.txt`: numbers quoted in the text.
 
 ## License

@@ -153,7 +153,7 @@ def sekil3(kin):
     if fm.exists():
         satir += oku(fm)
     sen = [("O", MAVI, "O: data as is"), ("M", SARI, "M: missing mirrors added"),
-           ("S1", TURUNCU, "S1: energies symmetrised"), ("S2", CAMGOBEGI, "S2: both")]
+           ("S1", TURUNCU, "S1: barriers symmetrised"), ("S2", CAMGOBEGI, "S2: both")]
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.0, 2.7))
     for ad, renk, et in sen:
         s = [x for x in satir if x["senaryo"] == ad]
@@ -215,7 +215,7 @@ def sekil4():
                     f"median |ee_O| {np.median(eo[s]):.3f}, median |ee_S1| {np.median(es[s]):.3f}")
     ax.plot([0, 1], [0, 1], color=IKINCIL, linewidth=1, linestyle="--")
     ax.set_xlabel("|ee| in O (data as is)")
-    ax.set_ylabel("|ee| in S1 (energies symmetrised)")
+    ax.set_ylabel("|ee| in S1 (barriers symmetrised)")
     ax.set_xlim(-0.02, 1.02); ax.set_ylim(-0.02, 1.02)
     ax.set_aspect("equal")
     ax.legend(loc="upper left", fontsize=7, markerscale=1.8, handletextpad=0.2)

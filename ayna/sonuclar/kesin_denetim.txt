@@ -1,0 +1,12 @@
+== parite: build_model_from_db ile
+bizim: 12,195 tür, 20,395 tepkime
+üst  : 12,196 tür (12,196 kanonik), 20,395 tepkime, PBE0 20,322, elle 4
+aynı tepkime ve aynı (kf, kb): 20,395; yalnız bizde 0, yalnız üstte 0, sabit farkı 0
+yalnız üstte olan tür: 1 ['[H+].[H+]']; yalnız bizde: 0
+== katsayı bazında vektör alanı testi
+O: ayna eşitliğini bozan katsayı 66,360 / 96,367; rasemik değişmezliği bozan 40,602
+  enantiyomerleşme tepkimesi (kf = kb yapıldı): 46
+S1: ayna eşitliğini bozan katsayı 55,368 / 96,367; rasemik değişmezliği bozan 34,506
+M: ayna eşitliğini bozan katsayı 13,054 / 96,367; rasemik değişmezliği bozan 7,554
+  enantiyomerleşme tepkimesi (kf = kb yapıldı): 46
+S2: ayna eşitliğini bozan katsayı 0 / 96,367; rasemik değişmezliği bozan 0

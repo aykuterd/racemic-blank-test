@@ -17,6 +17,13 @@ metin = (D / "makale_A.md").read_text()
 _, bas, govde = metin.split("---\n", 2)
 m = yaml.safe_load(bas)
 
+# Kaynaklar ilk atıf sırasına göre numaralansın (python-markdown tanım sırasını kullanıyor)
+tanim = dict(re.findall(r"^\[\^(\w+)\]:(.*)$", govde, re.M))
+govde = re.sub(r"^\[\^\w+\]:.*\n?", "", govde, flags=re.M)
+sira = list(dict.fromkeys(re.findall(r"\[\^(\w+)\]", govde)))
+assert set(sira) == set(tanim), set(sira) ^ set(tanim)
+govde += "\n" + "".join(f"[^{k}]:{tanim[k]}\n" for k in sira)
+
 html = markdown.markdown(
     govde,
     extensions=["footnotes", "tables", "pymdownx.arithmatex"],
@@ -29,6 +36,17 @@ html = re.sub(
     html,
 )
 
+# Yan yana atıflar: 9,10,11 -> 9–11
+SUP = r'<sup id="fnref\d*:\w+"><a class="footnote-ref" href="#fn:\w+">\d+</a></sup>'
+def birlestir(g):
+    n = sorted(int(x) for x in re.findall(r">(\d+)</a>", g[0]))
+    ardisik = len(n) > 2 and n[-1] - n[0] == len(n) - 1
+    return f"<sup>{n[0]}–{n[-1]}</sup>" if ardisik else f"<sup>{','.join(map(str, n))}</sup>"
+html = re.sub(f"(?:{SUP}){{2,}}", birlestir, html)
+# Unicode üst simgeler Times'ta farklı yazı tiplerine düşüyor (10⁻¹⁷ bozuk görünüyor) -> <sup>
+UST = "⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺"
+html = re.sub(f"[{UST}]+", lambda g: f"<sup>{g[0].translate(str.maketrans(UST, '0123456789−+'))}</sup>", html)
+
 sayfa = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>{m['title']}</title>
 <script>window.MathJax={{tex:{{inlineMath:[['\\\\(','\\\\)']],displayMath:[['\\\\[','\\\\]']]}}}};</script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
@@ -40,6 +58,8 @@ h1 {{ font-size: 17pt; text-align: center; margin: 0 0 6pt; }}
 .tarih {{ color: #666; font-size: 10pt; margin-bottom: 14pt; }}
 h2 {{ font-size: 13pt; margin: 16pt 0 6pt; }}
 h3 {{ font-size: 11.5pt; font-style: italic; margin: 12pt 0 4pt; }}
+h2, h3 {{ break-after: avoid; page-break-after: avoid; }}
+sup, sub {{ font-size: 70%; line-height: 0; }}
 p {{ text-align: justify; margin: 0 0 7pt; }}
 figure {{ margin: 10pt 0; page-break-inside: avoid; text-align: center; }}
 figure img {{ max-width: 100%; max-height: 105mm; }}

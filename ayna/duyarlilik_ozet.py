@@ -47,7 +47,9 @@ def main(tsv, depo, cikti):
         liste = tam if ad.startswith(("S2", "M")) else ham
         y = np.zeros((len(d["t"]), len(tam)))
         if ayar != "tohum":
-            y[:] = 1e-3  # eklenen türler tepkimesiz: 1 mM sabit (tohumda 0; tohumların hepsi ağda)
+            # eklenen türler tepkimesiz: başlangıç derişiminde sabit (tohumda 0; tohumların hepsi ağda)
+            y[:] = K.baslangic(tam, "rastgele" if ayar == "rastgele" else "esit",
+                               1e-4 if ayar == "yuk_1e-4" else 1e-3)
         y[:, [idx[s] for s in liste]] = np.maximum(d["y"], 0)
         for hedef in (1e7, 1e8):
             j = np.flatnonzero(np.isclose(d["t"], hedef))
@@ -70,7 +72,7 @@ def main(tsv, depo, cikti):
                   f" | {ok2.sum()};{np.median(ee2):.3f};{100*np.mean(ee2 > .1):.1f}{ek}")
 
     # dört senaryonun hepsinde ölçülebilen ortak çiftler (makale §3.4 karşılaştırması)
-    for ayar in ("ana", "T400", "T600", "siki_tol"):
+    for ayar in ("ana", "T400", "T600", "siki_tol", "yuk_1e-4", "rastgele"):
         for hedef in (1e7, 1e8):
             k = [(ad, hepsi.get((ayar, ad, hedef))) for ad in ("O", "S1", "M", "S2")]
             if any(v is None for _, v in k):
