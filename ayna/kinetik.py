@@ -24,6 +24,12 @@ seyrek (CSC) verilmesi (yoğun 12k x 12k çözücü pratikte bitmez).
   E  : enerji temelli simetrize (enerji_simetrize): enantiyomerlere ve ayna geçiş hâllerine ortak
        enerji verilir, aktivasyon enerjileri yeniden hesaplanır; eksik tepkimeler eksik kalır
   EM : E + ayna kapanışı; ayna simetrisi ve ayrıntılı denge (detailed balance) birlikte sağlanır
+Hakem denetiminden sonra eklenen durumlar (hepsi EM'den türer):
+  EMyol  : kendi aynası olan ve kiral geçiş hâlinden geçen tepkimede iki ayna yol da sayılır (k x 2)
+  EMkirp : hız sınırı geçiş hâline değil, S2'deki gibi iki yöne ayrı ayrı uygulanır
+  EMsil01, EMsil10 : ayna çiftlerinin %1'inde / %10'unda bir üye rastgele silinir
+  EMgur  : her kiral türün enerjisine bağımsız gürültü eklenir (normal dağılım, 0,5 kcal/mol)
+KINETIK_KORUNUM=1: atom ya da yük korumayan tepkimeler ve [HH] içerenler çıkarılır.
 """
 
 import hashlib
@@ -56,6 +62,7 @@ TABAN = float(os.environ.get("KINETIK_TABAN", 0))  # tohum başlangıcında öb�
 YONTEM = os.environ.get("KINETIK_YONTEM", "BDF")  # "Radau": BDF çökerse
 GORELI = float(os.environ.get("KINETIK_ADIM_GORELI", 0))  # ilk adım >= bu oran x t (0: ana koşudaki gibi 1e-10 s)
 ELLESIZ = os.environ.get("KINETIK_ELLESIZ", "0") == "1"  # elle verilen dört dengeyi modelden çıkarır
+KORUNUM = os.environ.get("KINETIK_KORUNUM", "0") == "1"  # korunum sağlamayan tepkimeleri çıkarır
 KLIP = os.environ.get("KINETIK_KLIP", "0") == "1"  # hız ve Jacobian negatif derişimi 0 sayar
 
 
@@ -114,7 +121,8 @@ def kayitlar(klasor):
         k = frozenset((tuple(sorted(rc.items())), tuple(sorted(pc.items()))))
         if k in en_iyi and en_iyi[k]["min"] <= min(bf, bb):
             continue
-        en_iyi[k] = {"rc": rc, "pc": pc, "bf": bf, "bb": bb, "min": min(bf, bb), "pbe0": pbe0, "g": g, "u": u}
+        en_iyi[k] = {"rc": rc, "pc": pc, "bf": bf, "bb": bb, "min": min(bf, bb), "pbe0": pbe0, "g": g, "u": u,
+                     "id": r["id"]}
     for e in en_iyi.values():
         e["kf"], e["kb"] = _eyring_rate(e["bf"], SICAKLIK), _eyring_rate(e["bb"], SICAKLIK)
     return en_iyi, elle
@@ -165,6 +173,47 @@ def simetrize(en_iyi, ekle, enerji=True, enant_duzelt=True, ortalama=False):
     return yeni, degisen, eklenen
 
 
+def korunumsuz(e):
+    """Tepkime yazıldığı yapılarla atom ya da yük korumuyor mu? [HH] veride yapı olarak H2, formül
+    olarak H, elle dengelerde proton: anlamı belirsiz olduğu için onu içerenler de sayılır."""
+    def toplam(c):
+        a = Counter()
+        for s, n in c.items():
+            m = Chem.AddHs(Chem.MolFromSmiles(s))
+            for x in m.GetAtoms():
+                a[x.GetSymbol()] += n
+            a["yük"] += n * Chem.GetFormalCharge(m)
+        return {k: v for k, v in a.items() if v}
+    return "[HH]" in e["rc"] or "[HH]" in e["pc"] or toplam(e["rc"]) != toplam(e["pc"])
+
+
+def boz(em, klasor, en_iyi, ad, tohum=0):
+    """Kusursuz EM'yi bilinen ölçüde bozar (denetimlerin yanıtını ölçmek için)."""
+    from packages.kinetics.model import DIFFUSION_LIMIT_M_PER_S, H_EV_S, KB_EV
+    rng = np.random.default_rng(tohum)
+    if ad.startswith("EMsil"):
+        cift = sorted(({k, aynala_kayit(e)[0]} for k, e in em.items() if aynala_kayit(e)[0] != k),
+                      key=lambda c: sorted(sorted(map(str, k)) for k in c))[::2]  # her çift iki kez gelir
+        sec = rng.choice(len(cift), round(len(cift) * int(ad[5:]) / 100), replace=False)
+        sil = {sorted(cift[i], key=lambda k: sorted(map(str, k)))[rng.integers(2)] for i in sec}
+        return {k: e for k, e in em.items() if k not in sil}, len(sil)
+    kT = KB_EV * SICAKLIK
+    on = kT / H_EV_S
+    taban = kT * math.log(on / DIFFUSION_LIMIT_M_PER_S)
+    _, ortak = tur_enerjileri(klasor, en_iyi)
+    kiral = sorted({s for e in em.values() for s in list(e["rc"]) + list(e["pc"]) if ayna_smi(s) != s})
+    kayma = dict(zip(kiral, rng.normal(0, 0.5 / 23.0605, len(kiral))))
+    top = lambda c, en: math.fsum(n * en.get(s, 0) for s, n in sorted(c.items()))
+    yeni = {}
+    for k, e in em.items():
+        Eg, Eu = top(e["rc"], ortak), top(e["pc"], ortak)
+        E_ts = e["bf"] + Eg
+        Eg, Eu = Eg + top(e["rc"], kayma), Eu + top(e["pc"], kayma)
+        E_ts = max(E_ts, max(Eg, Eu) + taban)
+        yeni[k] = dict(e, bf=E_ts - Eg, bb=E_ts - Eu, kf=on * math.exp(-(E_ts - Eg) / kT), kb=on * math.exp(-(E_ts - Eu) / kT))
+    return yeni, len(kiral)
+
+
 def tur_enerjileri(klasor, en_iyi):
     """(kimlik -> PBE0 enerjisi, kanonik SMILES -> enantiyomer çiftinin en düşük enerjisi), eV.
     Enerjisi kayıtlı olmayan 2 bileşik birer tepkimede geçer; enerjileri o tepkimenin iki
@@ -192,7 +241,7 @@ def tur_enerjileri(klasor, en_iyi):
     return kimlik, ortak
 
 
-def enerji_simetrize(en_iyi, klasor, ekle, T=None):
+def enerji_simetrize(en_iyi, klasor, ekle, T=None, iki_yol=False, yon_kirp=False):
     """Hız sabitleri tek bir enerji kümesinden kurulur; enerjiler ayna altında değişmezdir.
     1. Enantiyomer çifti ortak enerji alır (düşük olan: daha kararlı konformer).
     2. Geçiş hâli enerjisi veriden geri hesaplanır: E(TS) = engel + toplam E(giren), özgün
@@ -200,6 +249,9 @@ def enerji_simetrize(en_iyi, klasor, ekle, T=None):
     3. Engel = E(TS) - toplam E'(giren). kf/kb = exp(-dE/kT) her tepkimede sağlanır.
     Difüzyon sınırı tek yönü kırparsa ayrıntılı denge bozulur; bu yüzden sınır geçiş hâline
     uygulanır: E(TS), yüksek enerjili tarafın en az `taban` üstündedir (negatif engel de kalmaz).
+    iki_yol=True: kiral geçiş hâlinden geçen, kendi aynası olan tepkimede iki ayna yol sayılır; geçiş
+    hâli enerjisi kT ln 2 düşürülür (iki yönün hızı da iki katına çıkar, denge değişmez).
+    yon_kirp=True: sınır geçiş hâline değil iki yöne ayrı uygulanır (karşılaştırma için).
     ekle=True: eksik ayna tepkimeler eklenir. Döner: kayıtlar, sayaçlar."""
     from packages.kinetics.model import DIFFUSION_LIMIT_M_PER_S, H_EV_S, KB_EV
     kT = KB_EV * (T or SICAKLIK)
@@ -208,6 +260,10 @@ def enerji_simetrize(en_iyi, klasor, ekle, T=None):
     kimlik, ortak = tur_enerjileri(klasor, en_iyi)
     say = Counter()
     top = lambda c: math.fsum(n * ortak[s] for s, n in sorted(c.items()))
+    if iki_yol:
+        import csv
+        with open(SONUC / "akiral_ts.csv", encoding="utf-8") as f:
+            ts_kiral = {x["reaction_id"]: x["ts_kiralligi"] == "kiral" for x in csv.DictReader(f)}
 
     def ts(e):
         a = e["bf"] + math.fsum(kimlik[i] for i in e["g"])
@@ -228,12 +284,20 @@ def enerji_simetrize(en_iyi, klasor, ekle, T=None):
         if ak == k and ae["rc"] != e["rc"]:   # enantiyomerleşme: dE = 0 (yuvarlama da olmasın)
             Eu = Eg
             say["enantiyomerleşme"] += 1
+        if iki_yol and ak == k:
+            say["geçiş hâli kiralliği bilinmeyen"] += e["id"] not in ts_kiral
+            if ts_kiral.get(e["id"]):
+                E_ts -= kT * math.log(2)
+                say["iki yol sayılan"] += 1
         say["negatif engel"] += E_ts < max(Eg, Eu)
-        if E_ts < max(Eg, Eu) + taban:
+        if not yon_kirp and E_ts < max(Eg, Eu) + taban:
             E_ts = max(Eg, Eu) + taban
             say["difüzyon sınırına alınan"] += 1
         bf, bb = E_ts - Eg, E_ts - Eu
         y = dict(bf=bf, bb=bb, min=min(bf, bb), kf=on * math.exp(-bf / kT), kb=on * math.exp(-bb / kT))
+        if yon_kirp:
+            say["iki yönden biri kırpılan"] += max(y["kf"], y["kb"]) > DIFFUSION_LIMIT_M_PER_S
+            y["kf"], y["kb"] = (min(y[x], DIFFUSION_LIMIT_M_PER_S) for x in ("kf", "kb"))
         yeni[k] = dict(e, **y)
         if ak != k and (ak in en_iyi or ekle):
             say["eklenen"] += ak not in en_iyi
@@ -318,6 +382,23 @@ def coz(model, ad, t_max=1e8):
     return SimpleNamespace(t=np.array(ts[1:]), y=np.array(ys[1:]).T.reshape(ns, -1), message=durum)
 
 
+def durum_kur(ad, en_iyi, klasor):
+    """Senaryo adından tepkime kayıtları. Döner: kayıtlar, değişen, eklenen."""
+    if ad == "O":
+        return en_iyi, 0, 0
+    if ad.startswith("E"):
+        veri, say = enerji_simetrize(en_iyi, klasor, ekle=ad != "E", iki_yol=ad == "EMyol", yon_kirp=ad == "EMkirp")
+        print(f"  {dict(say)}", flush=True)
+        if ad.startswith(("EMsil", "EMgur")):
+            veri, n = boz(veri, klasor, en_iyi, ad)
+            print(f"  bozma {ad}: {n:,} (silinen tepkime ya da enerjisi oynatılan tür)", flush=True)
+        else:
+            assert ad in ("E", "EM", "EMyol", "EMkirp"), ad
+        return veri, 2 * say["ayna çifti"], say["eklenen"]
+    return simetrize(en_iyi, ekle=ad.startswith(("S2", "M")), enerji=(ad != "M"),
+                     enant_duzelt=(ad != "S1nk"), ortalama=ad.endswith("ort"))
+
+
 def ee_ozet(model, sol):
     idx = {s: i for i, s in enumerate(model.smiles_list)}
     ciftler = sorted({tuple(sorted((s, ayna_smi(s)))) for s in idx
@@ -346,18 +427,14 @@ def main(klasor, depo, senaryolar):
     en_iyi, elle = kayitlar(klasor)
     if ELLESIZ:
         elle = []
+    if KORUNUM:
+        n = len(en_iyi)
+        en_iyi = {k: e for k, e in en_iyi.items() if not korunumsuz(e)}
+        print(f"Korunum: {n - len(en_iyi)} tepkime çıkarıldı", flush=True)
     print(f"Seçilen tepkime: {len(en_iyi):,} (+ {len(elle)} elle denge), T = {SICAKLIK} K", flush=True)
     rapor = []
     for ad in senaryolar:
-        if ad == "O":
-            veri, deg, ekl = en_iyi, 0, 0
-        elif ad in ("E", "EM"):
-            veri, say = enerji_simetrize(en_iyi, klasor, ekle=(ad == "EM"))
-            deg, ekl = 2 * say["ayna çifti"], say["eklenen"]
-            print(f"  {dict(say)}", flush=True)
-        else:
-            veri, deg, ekl = simetrize(en_iyi, ekle=ad.startswith(("S2", "M")), enerji=(ad != "M"),
-                                       enant_duzelt=(ad != "S1nk"), ortalama=ad.endswith("ort"))
+        veri, deg, ekl = durum_kur(ad, en_iyi, klasor)
         model = model_kur(veri, elle)
         if BASLANGIC != "tohum":
             model.initial_concs = baslangic(model.smiles_list)

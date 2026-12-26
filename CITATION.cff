@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code or data, please cite it as below."
-title: "A racemic blank test for chiral kinetics on a machine-learned formose reaction network: code, derived tables and manuscript"
+title: "Auditing and repairing mirror symmetry and detailed balance in computationally explored reaction networks: code, derived tables and manuscript"
 authors:
   - family-names: "Erdoğdu"
     given-names: "Cem Aykut"

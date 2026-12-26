@@ -2,7 +2,7 @@
 # Tohum başlangıcı yeniden: (a) saf sıfır taban, 1e7 kaydından devam, ilk adım t'ye göreli;
 # (b) 1e-12 M taban derişimi, baştan. Üç iş paralel.
 cd "$(dirname "$0")/.." || exit 1
-export V=/Volumes/DevData/StudioProjects/python/molecules/molecules_veri PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1
+export V="${V:?set V to the data folder, see README}" PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1
 is() {
   local ayar=$1 s=$2; shift 2; local O="$V/kinetik_cikti/duyarlilik/$ayar/$s"
   [ -f "$O/kinetik_ee.csv" ] && return

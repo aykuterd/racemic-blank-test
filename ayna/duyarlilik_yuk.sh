@@ -2,7 +2,7 @@
 # Başlangıç derişimi duyarlılığı: 0,1 mM eşit ve düzensiz (ama tam rasemik) başlangıç.
 # Aynı anda 3 iş. Yeniden çalıştırmak güvenli: biten atlanır, yarım kalan sürer.
 cd "$(dirname "$0")/.." || exit 1
-export V=/Volumes/DevData/StudioProjects/python/molecules/molecules_veri
+export V="${V:?set V to the data folder, see README}"
 export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 is() {  # ayar senaryo ORTAM=deger
   local O="$V/kinetik_cikti/duyarlilik/$1/$2"; mkdir -p "$O"

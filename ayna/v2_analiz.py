@@ -116,8 +116,7 @@ def main(tsv, depo, cikti):
         g, w = [], []
         for y in Y[ad][1]:
             a, b = y[p], y[q]
-            if ad in ("O", "S1", "E"):
-                a, b = a[varO], b[varO]     # kendi çift kümesi
+            a, b = a[varO], b[varO]     # iki enantiyomeri de O modelinde olan çiftler
             o = a + b > 1e-12
             g.append(100 * np.mean(np.abs(a - b)[o] / (a + b)[o] > .1)); w.append(np.abs(a - b)[o].sum() / (a + b)[o].sum())
         m = t > 0
@@ -126,7 +125,7 @@ def main(tsv, depo, cikti):
         print(f"şekil 3 son nokta {ad}: {g[-1]:.1f}% {w[-1]:.3g}")
     for ax in (a1, a2):
         ax.set_xscale("log"); ax.set_xlabel("time (s)")
-    a1.set_ylabel("pairs with |ee| > 10% (%)"); a1.set_ylim(-2, 80); a1.set_title("a", loc="left", fontweight="bold")
+    a1.set_ylabel("native pairs with |ee| > 10% (%)"); a1.set_ylim(-2, 80); a1.set_title("a", loc="left", fontweight="bold")
     a2.set_yscale("log"); a2.set_ylim(1e-18, 3); a2.set_ylabel("concentration-weighted |ee|")
     a2.set_title("b", loc="left", fontweight="bold")
     a2.axhspan(1e-18, 1e-14, color=S.IZGARA, zorder=0)

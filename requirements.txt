@@ -1,8 +1,12 @@
-numpy
-scipy
-matplotlib
-rdkit
-markdown
-pymdown-extensions
-pyyaml
-numba
+# Versions used for the published results (Python 3.13.2)
+numpy==2.5.5
+scipy==1.18.1
+numba==0.68.1
+rdkit==2026.9.3
+matplotlib==3.11.2
+loguru==0.8.0
+SQLAlchemy==2.1.10
+PyYAML==6.0.5
+Markdown==3.11.4
+pymdown-extensions==14.0
+# Only for ayna/ml_ayna_sinamasi.py, in a separate environment: MD-ET v0.1.0 and ase

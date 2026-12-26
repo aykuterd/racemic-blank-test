@@ -101,7 +101,7 @@ def sekil1(tsv):
     a2.text(ON_KAT_500 * 1.1, a2.get_ylim()[1] * 0.97, "10× rate at 500 K", va="top", fontsize=7.5,
             color=IKINCIL)
     a2.set_xscale("log")
-    a2.set_xlabel("|ΔE‡| between mirror-related reactions (kcal/mol)")
+    a2.set_xlabel("|difference in ΔE‡| between mirror-related reactions (kcal/mol)")
     a2.set_ylabel("reaction pairs (triangles: medians)")
     a2.legend(loc="upper left", fontsize=7.5, bbox_to_anchor=(0, 0.88))
     a2.set_title("b", loc="left", fontweight="bold")
@@ -214,8 +214,8 @@ def sekil4():
                     f"no unmatched reaction {100*np.mean(na[s] == 0):.1f}%, no matched {100*np.mean(ne[s] == 0):.1f}%, "
                     f"median |ee_O| {np.median(eo[s]):.3f}, median |ee_S1| {np.median(es[s]):.3f}")
     ax.plot([0, 1], [0, 1], color=IKINCIL, linewidth=1, linestyle="--")
-    ax.set_xlabel("|ee| in O (data as is)")
-    ax.set_ylabel("|ee| in S1 (barriers symmetrised)")
+    ax.set_xlabel("|ee| in O (data as distributed)")
+    ax.set_ylabel("|ee| in S1 (rate records copied)")
     ax.set_xlim(-0.02, 1.02); ax.set_ylim(-0.02, 1.02)
     ax.set_aspect("equal")
     ax.legend(loc="upper left", fontsize=7, markerscale=1.8, handletextpad=0.2)

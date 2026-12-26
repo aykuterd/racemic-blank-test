@@ -1,0 +1,96 @@
+  enantiyomerleşme tepkimesi (kf = kb yapıldı): 46
+  {'iki yönün geçiş hâli enerjisi > 0,01 eV farklı': 71, 'ayna çifti': 2070, 'negatif engel': 49, 'eklenen': 0, 'difüzyon sınırına alınan': 697, 'enantiyomerleşme': 46}
+  enantiyomerleşme tepkimesi (kf = kb yapıldı): 46
+  {'iki yönün geçiş hâli enerjisi > 0,01 eV farklı': 71, 'ayna çifti': 2070, 'negatif engel': 49, 'eklenen': 9181, 'difüzyon sınırına alınan': 697, 'enantiyomerleşme': 46}
+  {'iki yönün geçiş hâli enerjisi > 0,01 eV farklı': 71, 'ayna çifti': 2070, 'negatif engel': 49, 'eklenen': 9181, 'difüzyon sınırına alınan': 697, 'enantiyomerleşme': 46}
+  {'iki yönün geçiş hâli enerjisi > 0,01 eV farklı': 71, 'ayna çifti': 2070, 'negatif engel': 49, 'iki yönden biri kırpılan': 697, 'eklenen': 9181, 'enantiyomerleşme': 46}
+  {'iki yönün geçiş hâli enerjisi > 0,01 eV farklı': 71, 'ayna çifti': 2070, 'negatif engel': 60, 'eklenen': 9181, 'geçiş hâli kiralliği bilinmeyen': 46, 'iki yol sayılan': 6832, 'difüzyon sınırına alınan': 721, 'enantiyomerleşme': 46}
+  {'iki yönün geçiş hâli enerjisi > 0,01 eV farklı': 67, 'ayna çifti': 2069, 'negatif engel': 45, 'eklenen': 9144, 'difüzyon sınırına alınan': 681, 'enantiyomerleşme': 46}
+  {'iki yönün geçiş hâli enerjisi > 0,01 eV farklı': 71, 'ayna çifti': 2070, 'negatif engel': 49, 'eklenen': 9181, 'difüzyon sınırına alınan': 697, 'enantiyomerleşme': 46}
+  bozma EMgur: 9,412 (silinen tepkime ya da enerjisi oynatılan tür)
+  {'iki yönün geçiş hâli enerjisi > 0,01 eV farklı': 71, 'ayna çifti': 2070, 'negatif engel': 49, 'eklenen': 9181, 'difüzyon sınırına alınan': 697, 'enantiyomerleşme': 46}
+  bozma EMsil10: 1,125 (silinen tepkime ya da enerjisi oynatılan tür)
+  {'iki yönün geçiş hâli enerjisi > 0,01 eV farklı': 71, 'ayna çifti': 2070, 'negatif engel': 49, 'eklenen': 9181, 'difüzyon sınırına alınan': 697, 'enantiyomerleşme': 46}
+  bozma EMsil01: 113 (silinen tepkime ya da enerjisi oynatılan tür)
+
+Altı durum; ağdaki çift: n=1,126
+  durum       >%1      >%5      >%10     >%20     >%50     medyan  en büyük
+  O           80.1    72.2    67.5    59.3    35.5    0.330   1
+  S1          56.2    51.2    48.2    41.7    21.4    0.072   1
+  E           54.6    50.4    46.9    40.6    19.8    0.056   1
+  M           45.3    36.3    32.0    26.0    15.3    0.002   1
+  S2          0.0     0.0     0.0     0.0     0.0     0.000   1.5e-11
+  EM          0.0     0.0     0.0     0.0     0.0     0.000   1.8e-13
+
+Altı durum; bir enantiyomeri ağda olmayan çift: n=2,058
+  durum       >%1      >%5      >%10     >%20     >%50     medyan  en büyük
+  O           52.4    49.9    48.2    45.9    27.9    0.048   1
+  S1          52.7    50.0    48.4    46.0    28.2    0.052   1
+  E           52.5    50.0    48.2    46.1    28.0    0.049   1
+  M           2.7     1.8     1.4     1.0     0.4     0.000   1
+  S2          0.0     0.0     0.0     0.0     0.0     0.000   3.4e-11
+  EM          0.0     0.0     0.0     0.0     0.0     0.000   1.8e-13
+
+Korunuma uymayan tepkimeler çıkarılınca; ağdaki çift: n=1,134
+  durum       >%1      >%5      >%10     >%20     >%50     medyan  en büyük
+  O           80.2    72.4    67.7    59.6    36.0    0.332   1
+  M           45.6    36.7    32.4    26.5    15.8    0.003   1
+  EM          0.0     0.0     0.0     0.0     0.0     0.000   1.8e-13
+  korunum_O   80.2    72.3    67.8    59.4    35.8    0.332   1
+  korunum_M   45.8    36.9    32.5    26.4    15.8    0.003   1
+  korunum_EM  0.0     0.0     0.0     0.0     0.0     0.000   1.3e-13
+
+Korunuma uymayan tepkimeler çıkarılınca; bir enantiyomeri ağda olmayan çift: n=2,057
+  durum       >%1      >%5      >%10     >%20     >%50     medyan  en büyük
+  O           52.4    49.9    48.2    45.8    27.9    0.048   1
+  M           2.7     1.8     1.4     1.0     0.4     0.000   1
+  EM          0.0     0.0     0.0     0.0     0.0     0.000   1.8e-13
+  korunum_O   52.4    49.9    48.2    45.8    27.9    0.047   1
+  korunum_M   2.6     1.8     1.3     1.0     0.4     0.000   1
+  korunum_EM  0.0     0.0     0.0     0.0     0.0     0.000   1.3e-13
+
+Bilerek bozulan EM; ağdaki çift: n=1,147
+  durum       >%1      >%5      >%10     >%20     >%50     medyan  en büyük
+  EMx         0.0     0.0     0.0     0.0     0.0     0.000   1.1e-13
+  EMsil01     1.7     1.1     1.0     0.6     0.3     0.000   1
+  EMsil10     16.0    13.3    11.8    9.9     5.1     0.000   1
+  EMgur       62.0    49.7    41.8    31.8    10.4    0.049   1
+
+Bilerek bozulan EM; bir enantiyomeri ağda olmayan çift: n=2,061
+  durum       >%1      >%5      >%10     >%20     >%50     medyan  en büyük
+  EMx         0.0     0.0     0.0     0.0     0.0     0.000   1.3e-13
+  EMsil01     0.8     0.6     0.5     0.4     0.2     0.000   1
+  EMsil10     7.7     6.8     6.1     4.8     2.6     0.000   1
+  EMgur       36.7    29.6    25.8    19.9    7.6     0.000   1
+
+Her kayıtlı anda en büyük |ee| ve ağırlıklı |ee| (eşiği aşan bütün çiftler)
+  enantiyomerleşme tepkimesi (kf = kb yapıldı): 46
+  S2          tek çift 3.4e-11  ağırlıklı 4.9e-16
+  {'iki yönün geçiş hâli enerjisi > 0,01 eV farklı': 71, 'ayna çifti': 2070, 'negatif engel': 49, 'eklenen': 9181, 'difüzyon sınırına alınan': 697, 'enantiyomerleşme': 46}
+  EM          tek çift 1e-12  ağırlıklı 6e-16
+  {'iki yönün geçiş hâli enerjisi > 0,01 eV farklı': 71, 'ayna çifti': 2070, 'negatif engel': 49, 'eklenen': 9181, 'difüzyon sınırına alınan': 697, 'enantiyomerleşme': 46}
+  EMx         tek çift 7.9e-13  ağırlıklı 3.3e-16
+  {'iki yönün geçiş hâli enerjisi > 0,01 eV farklı': 71, 'ayna çifti': 2070, 'negatif engel': 60, 'eklenen': 9181, 'geçiş hâli kiralliği bilinmeyen': 46, 'iki yol sayılan': 6832, 'difüzyon sınırına alınan': 721, 'enantiyomerleşme': 46}
+  EMyol       tek çift 2.4e-11  ağırlıklı 6.9e-17
+  {'iki yönün geçiş hâli enerjisi > 0,01 eV farklı': 71, 'ayna çifti': 2070, 'negatif engel': 49, 'iki yönden biri kırpılan': 697, 'eklenen': 9181, 'enantiyomerleşme': 46}
+  EMkirp      tek çift 5.3e-10  ağırlıklı 8.1e-16
+  {'iki yönün geçiş hâli enerjisi > 0,01 eV farklı': 67, 'ayna çifti': 2069, 'negatif engel': 45, 'eklenen': 9144, 'difüzyon sınırına alınan': 681, 'enantiyomerleşme': 46}
+  korunum_EM  tek çift 2.4e-13  ağırlıklı 1.6e-16
+
+İki koşu arasında derişim farkı (en az birinde eşiği aşanlar)
+  S2     -> EM          rasemat toplamı n=1,161 >2 kat %23.2 >10 kat %9.0 | akiral n=3,855 >2 kat %12.8 >10 kat %4.3
+  S2     -> EMkirp      rasemat toplamı n=1,156 >2 kat %13.7 >10 kat %6.2 | akiral n=3,844 >2 kat %2.7 >10 kat %0.9
+  EMkirp -> EM          rasemat toplamı n=1,157 >2 kat %12.3 >10 kat %2.7 | akiral n=3,850 >2 kat %10.9 >10 kat %3.4
+  EM     -> EMx         rasemat toplamı n=1,150 >2 kat %0.0 >10 kat %0.0 | akiral n=3,826 >2 kat %0.1 >10 kat %0.1
+  EMx    -> EMyol       rasemat toplamı n=1,151 >2 kat %1.7 >10 kat %0.2 | akiral n=3,827 >2 kat %5.9 >10 kat %2.4
+  EMx    -> korunum_EM  rasemat toplamı n=1,150 >2 kat %0.3 >10 kat %0.2 | akiral n=3,837 >2 kat %0.4 >10 kat %0.3
+  O      -> korunum_O   rasemat toplamı n=1,265 >2 kat %0.2 >10 kat %0.0 | akiral n=3,876 >2 kat %0.5 >10 kat %0.4
+  M      -> korunum_M   rasemat toplamı n=1,162 >2 kat %0.1 >10 kat %0.1 | akiral n=3,856 >2 kat %0.5 >10 kat %0.4
+
+Şekerler, [R]+[S] (M) ve |ee|
+  gliseraldehit    O:5.12e-04/0.331  S1:5.65e-04/0.000  E:3.55e-04/0.000  M:5.32e-04/0.332  S2:7.54e-04/0.000  EM:3.47e-04/0.000  EMx:3.46e-04/0.000  EMkirp:6.28e-04/0.000  EMyol:3.74e-04/0.000  korunum_O:5.03e-04/0.331  korunum_M:5.33e-04/0.332  korunum_EM:3.55e-04/0.000  EMgur:4.04e-04/0.373  EMsil10:2.72e-04/0.000  EMsil01:3.42e-04/0.000
+  eritroz          O:7.28e-03/0.086  S1:9.87e-03/0.000  E:4.98e-03/0.000  M:1.24e-02/0.087  S2:1.54e-02/0.000  EM:8.92e-03/0.000  EMx:8.91e-03/0.000  EMkirp:8.27e-03/0.000  EMyol:8.48e-03/0.000  korunum_O:7.34e-03/0.086  korunum_M:1.25e-02/0.087  korunum_EM:9.10e-03/0.000  EMgur:3.90e-03/0.475  EMsil10:7.29e-03/0.000  EMsil01:8.37e-03/0.000
+  treoz            O:5.34e-03/0.322  S1:3.66e-03/0.000  E:4.43e-03/0.000  M:9.08e-03/0.322  S2:5.72e-03/0.000  EM:7.93e-03/0.000  EMx:7.92e-03/0.000  EMkirp:7.35e-03/0.000  EMyol:7.54e-03/0.000  korunum_O:5.38e-03/0.322  korunum_M:9.14e-03/0.322  korunum_EM:8.09e-03/0.000  EMgur:7.01e-03/0.312  EMsil10:6.48e-03/0.000  EMsil01:7.45e-03/0.000
+  eritruloz        O:1.69e-02/0.343  S1:1.75e-02/0.000  E:1.54e-02/0.000  M:2.88e-02/0.345  S2:2.98e-02/0.000  EM:2.10e-02/0.000  EMx:2.10e-02/0.000  EMkirp:2.10e-02/0.000  EMyol:2.10e-02/0.000  korunum_O:1.69e-02/0.343  korunum_M:2.88e-02/0.345  korunum_EM:2.10e-02/0.000  EMgur:2.08e-02/0.085  EMsil10:2.10e-02/0.000  EMsil01:2.10e-02/0.000
+  glikolaldehit    O:1.47e-05  S1:1.15e-05  E:8.21e-06  M:1.90e-05  S2:1.21e-05  EM:1.40e-05  EMx:1.40e-05  EMkirp:1.50e-05  EMyol:1.49e-05  korunum_O:1.48e-05  korunum_M:1.90e-05  korunum_EM:1.40e-05  EMgur:1.30e-05  EMsil10:1.39e-05  EMsil01:1.45e-05
+  dihidroksiaseton O:2.16e-03  S1:2.15e-03  E:2.13e-03  M:2.16e-03  S2:2.16e-03  EM:2.13e-03  EMx:2.13e-03  EMkirp:2.16e-03  EMyol:2.24e-03  korunum_O:2.16e-03  korunum_M:2.16e-03  korunum_EM:2.13e-03  EMgur:2.13e-03  EMsil10:2.13e-03  EMsil01:2.13e-03

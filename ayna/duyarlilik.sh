@@ -2,7 +2,7 @@
 # Duyarlılık koşuları, aynı anda 3 iş. Yeniden çalıştırmak güvenli: biten atlanır,
 # yarım kalan son dekad kaydından devam eder.
 cd "$(dirname "$0")/.." || exit 1
-export V=/Volumes/DevData/StudioProjects/python/molecules/molecules_veri
+export V="${V:?set V to the data folder, see README}"
 export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 is() {  # ayar senaryo [ORTAM=deger ...]
   local ayar=$1 s=$2; shift 2

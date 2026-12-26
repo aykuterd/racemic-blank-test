@@ -15,6 +15,7 @@ AD = sys.argv[1] if len(sys.argv) > 1 else "makale_A"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 metin = (D / f"{AD}.md").read_text()
+assert "{{" not in metin, "doldurulmamış yer var"
 _, bas, govde = metin.split("---\n", 2)
 m = yaml.safe_load(bas)
 

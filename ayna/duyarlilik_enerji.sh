@@ -3,7 +3,7 @@
 # yarım kalan son dekad kaydından devam eder.
 # 400 K'de ilk adım t ile orantılı alınır (S2'nin 400 K koşusundaki çözüm; bkz. DURUM.md).
 cd "$(dirname "$0")/.." || exit 1
-export V=/Volumes/DevData/StudioProjects/python/molecules/molecules_veri
+export V="${V:?set V to the data folder, see README}"
 export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 is() {  # ayar senaryo [ORTAM=deger ...]
   local ayar=$1 s=$2; shift 2
