@@ -231,7 +231,7 @@ The author declares no conflict of interest. The author is employed in the paint
 
 ## Data Availability Statement
 
-The ReactionAtlas database used in this work is public (Zenodo, doi:10.5281/zenodo.21358136, CC BY 4.0)[^zenodo] and the ReactionAtlas code is at https://github.com/mx-e/reaction-atlas (commit d8e0ea2). The scripts written for this work, the derived tables and the stored kinetic trajectories are available at https://github.com/aykuterd/racemic-blank-test and archived on Zenodo (doi:10.5281/zenodo.25340963, all versions; version 1.2.0 contains the six treatments); code is under the MIT license and text, figures and tables under CC BY 4.0. The calculations used Python 3.13.2, NumPy 2.5.5, SciPy 1.18.1, RDKit 2026.09.3 and Numba 0.68.1 and were run on an Apple M2 laptop with 8 GB of memory; energies are converted with 1 eV = 23.0605 kcal/mol.
+The ReactionAtlas database used in this work is public (Zenodo, doi:10.5281/zenodo.21358136, CC BY 4.0)[^zenodo] and the ReactionAtlas code is at https://github.com/mx-e/reaction-atlas (commit d8e0ea2). The scripts written for this work, the derived tables and the stored kinetic trajectories are available at https://github.com/aykuterd/racemic-blank-test and archived on Zenodo (doi:10.5281/zenodo.25650923, version 1.2.0); code is under the MIT license and text, figures and tables under CC BY 4.0. The calculations used Python 3.13.2, NumPy 2.5.5, SciPy 1.18.1, RDKit 2026.09.3 and Numba 0.68.1 and were run on an Apple M2 laptop with 8 GB of memory; energies are converted with 1 eV = 23.0605 kcal/mol.
 
 An earlier version of this work, without the shared-energy treatments, was posted as a preprint on ChemRxiv (doi:10.26434/chemrxiv.15014763/v1).
 
