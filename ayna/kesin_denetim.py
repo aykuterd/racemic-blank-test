@@ -140,8 +140,11 @@ def main(tsv_yolu, depo):
           f"yalnız bizde: {len(set(bizim.smiles_list) - ust_turler)}")
 
     print("== katsayı bazında vektör alanı testi")
-    for ad in ("O", "S1", "M", "S2"):
-        veri = en_iyi if ad == "O" else K.simetrize(en_iyi, ekle=ad in ("S2", "M"), enerji=ad != "M")[0]
+    for ad in ("O", "S1", "M", "S2", "E", "EM"):
+        if ad in ("E", "EM"):
+            veri = K.enerji_simetrize(en_iyi, Path(tsv_yolu), ekle=ad == "EM")[0]
+        else:
+            veri = en_iyi if ad == "O" else K.simetrize(en_iyi, ekle=ad in ("S2", "M"), enerji=ad != "M")[0]
         kayit = list(elle) + [(e["rc"], e["pc"], e["kf"], e["kb"]) for e in veri.values()]
         bozuk, n, ras = vektor_alani_testi(kayit, K.ayna_smi)
         print(f"{ad}: ayna eşitliğini bozan katsayı {bozuk:,} / {n:,}; rasemik değişmezliği bozan {ras:,}",

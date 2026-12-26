@@ -4,13 +4,16 @@
 
 Code, derived tables and manuscript for the preprint of the same title
 (Cem Aykut Erdoğdu, 2026). The manuscript is in `makale_A/makale_A.md` and
-`makale_A/makale_A.pdf`.
+`makale_A/makale_A.pdf`. The revised manuscript, which adds treatments E and EM, is in
+`makale_A/makale_A_v2.md` / `.pdf`, with its Supporting Information in `makale_A/makale_A_v2_SI.md` / `.pdf`.
 
 The analysis audits the mirror symmetry of the ReactionAtlas formose network
 (Gugler, Eissler, Kahouli and Müller, arXiv:2606.30778) and runs a racemic
 blank test with its microkinetic model under four data treatments:
 O (data as they are), S1 (energies of existing mirror pairs symmetrised),
-M (missing mirror reactions added) and S2 (both).
+M (missing mirror reactions added) and S2 (both). The revised manuscript adds two
+treatments that share energies between mirror images instead of copying rate records:
+E (energies shared) and EM (energies shared and missing mirror reactions added).
 
 Script comments and console output are in Turkish; the manuscript is in English.
 
@@ -35,6 +38,12 @@ python ayna/geometri.py <dump.sql.gz> <tsv> akiral    # chiral TSs of achiral re
 
 KINETIK_CIKTI=<out> python ayna/kinetik.py <tsv> <reaction-atlas> O S1 S2
 KINETIK_CIKTI=<out>/M python ayna/kinetik.py <tsv> <reaction-atlas> M
+KINETIK_CIKTI=<out>/E python ayna/kinetik.py <tsv> <reaction-atlas> E    # shared energies; same for EM
+bash ayna/duyarlilik_enerji.sh                        # E and EM at 400 and 600 K (set V inside)
+python ayna/enerji_denetimi.py                        # audits of E and EM (arguments: see file header)
+python ayna/rasemat_toplami.py                        # changes in racemate sums (see file header)
+python ayna/v2_analiz.py <tsv> <reaction-atlas> <out> # numbers of the revised manuscript
+python ayna/elle_denge.py <tsv> <reaction-atlas>      # manual equilibria against the shared energies
 python ayna/ortak_kume.py <data>                      # O vs S1 on common pairs (<data> holds tsv/, ra/, kinetik_cikti/)
 python ayna/artan_ciftler.py <tsv> <reaction-atlas> <out>
 python ayna/hakem_analizleri.py <tsv> <reaction-atlas> <out>     # barrier sources, equilibrium ee, ee clusters
@@ -55,9 +64,9 @@ Each kinetic run integrates to 10^8 s and takes 45 to 80 minutes on a laptop.
 
 - `ayna/sonuclar/`: per-compound, per-reaction and per-transition-state tables.
 - `results/kinetik/`: ee time series and summaries for O, S1, S2 (`kinetik_*.npz`,
-  `kinetik_ee.csv`) and M (`M/`), so the figures can be redrawn without rerunning the kinetics.
+  `kinetik_ee.csv`), M (`M/`), E (`E/`) and EM (`EM/`), so the figures can be redrawn without rerunning the kinetics.
 - `results/duyarlilik/`: ee summaries of the sensitivity runs.
-- `makale_A/sekiller/`: Figures 1 to 4 (PNG and PDF), `makale_A/sayilar.txt`: numbers quoted in the text.
+- `makale_A/sekiller/`: Figures 1 to 4 (PNG and PDF; `v2_*` belong to the revised manuscript), `makale_A/sayilar.txt`: numbers quoted in the text.
 
 ## License
 

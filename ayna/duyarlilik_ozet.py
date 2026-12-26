@@ -37,14 +37,14 @@ def main(tsv, depo, cikti):
     p = np.array([idx[a] for a, _ in cift]); q = np.array([idx[b] for _, b in cift])
 
     dosyalar = [("ana", f.stem[8:], f) for f in sorted(cikti.glob("kinetik_*.npz"))]
-    dosyalar += [("ana", "M", cikti / "M/kinetik_M.npz")]
+    dosyalar += [("ana", ad, cikti / f"{ad}/kinetik_{ad}.npz") for ad in ("M", "E", "EM")]
     dosyalar += [(f.parts[-3], f.parts[-2], f) for f in sorted(cikti.glob("duyarlilik/*/*/kinetik_*.npz"))]
     rng = np.random.default_rng(0)
     son, hepsi = {}, {}
     print("ayar;senaryo;t_s;çift;medyan;>%10;ağırlıklı | ortak envanter: çift;medyan;>%10  (ana: %95 aralık)")
     for ayar, ad, f in dosyalar:
         d = np.load(f)
-        liste = tam if ad.startswith(("S2", "M")) else ham
+        liste = tam if ad.startswith(("S2", "M", "EM")) else ham
         y = np.zeros((len(d["t"]), len(tam)))
         if ayar != "tohum":
             # eklenen türler tepkimesiz: başlangıç derişiminde sabit (tohumda 0; tohumların hepsi ağda)
@@ -86,6 +86,18 @@ def main(tsv, depo, cikti):
             print(f"ORTAK {ayar} {hedef:.0e} n={ok.sum()}: " + "  ".join(
                 f"{ad} med {np.median(e):.3f} >10% {100*np.mean(e > .1):.1f}{hucre(e)}"
                 for ad, (a, b) in k for e in [np.abs(a - b)[ok] / (a + b)[ok]]))
+
+    # altı durumun hepsinde ölçülebilen çiftler (E ve EM yalnız 400, 500, 600 K'de koşuldu)
+    for ayar in ("ana", "T400", "T600"):
+        k = [(ad, hepsi.get((ayar, ad, 1e8))) for ad in ("O", "S1", "E", "M", "S2", "EM")]
+        if any(v is None for _, v in k):
+            print(f"ORTAK6 {ayar}: eksik koşu {[ad for ad, v in k if v is None]}")
+            continue
+        ok = np.logical_and.reduce([(a + b) > 1e-12 for _, (a, b) in k])
+        print(f"ORTAK6 {ayar} n={ok.sum()}: " + "  ".join(
+            f"{ad} med {np.median(e):.3f} >10% {100*np.mean(e > .1):.1f} ağırlıklı {w:.3g} enb {e.max():.1e}"
+            + ("" if not e.max() > 1e-3 else " [%{:.1f}-{:.1f}]".format(*aralik(e, rng)[1]))
+            for ad, (a, b) in k for _, e, w in [olc(a[ok], b[ok])]))
 
     # S2 (hakem maddesi): rasemat toplamları (R + S), yalnız O'da da bulunan çiftler/türler
     var = np.array([s in set(ham) for s in tam])

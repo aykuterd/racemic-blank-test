@@ -21,6 +21,9 @@ seyrek (CSC) verilmesi (yoğun 12k x 12k çözücü pratikte bitmez).
   M  : yalnız ayna kapanışı; eksik aynalar eklenir ama iki tarafı da olan çiftlerin enerjileri
        ham kalır (enantiyomerleşme düzeltmesi de yok). O/S1/M/S2 = 2x2 tasarım:
        enerji simetrizesi {yok, var} x ayna kapanışı {yok, var}.
+  E  : enerji temelli simetrize (enerji_simetrize): enantiyomerlere ve ayna geçiş hâllerine ortak
+       enerji verilir, aktivasyon enerjileri yeniden hesaplanır; eksik tepkimeler eksik kalır
+  EM : E + ayna kapanışı; ayna simetrisi ve ayrıntılı denge (detailed balance) birlikte sağlanır
 """
 
 import hashlib
@@ -52,6 +55,7 @@ C0 = float(os.environ.get("KINETIK_C0", 1e-3))  # "esit" başlangıcında her t�
 TABAN = float(os.environ.get("KINETIK_TABAN", 0))  # tohum başlangıcında öbür türlerin derişimi (M)
 YONTEM = os.environ.get("KINETIK_YONTEM", "BDF")  # "Radau": BDF çökerse
 GORELI = float(os.environ.get("KINETIK_ADIM_GORELI", 0))  # ilk adım >= bu oran x t (0: ana koşudaki gibi 1e-10 s)
+ELLESIZ = os.environ.get("KINETIK_ELLESIZ", "0") == "1"  # elle verilen dört dengeyi modelden çıkarır
 KLIP = os.environ.get("KINETIK_KLIP", "0") == "1"  # hız ve Jacobian negatif derişimi 0 sayar
 
 
@@ -110,7 +114,7 @@ def kayitlar(klasor):
         k = frozenset((tuple(sorted(rc.items())), tuple(sorted(pc.items()))))
         if k in en_iyi and en_iyi[k]["min"] <= min(bf, bb):
             continue
-        en_iyi[k] = {"rc": rc, "pc": pc, "bf": bf, "bb": bb, "min": min(bf, bb), "pbe0": pbe0}
+        en_iyi[k] = {"rc": rc, "pc": pc, "bf": bf, "bb": bb, "min": min(bf, bb), "pbe0": pbe0, "g": g, "u": u}
     for e in en_iyi.values():
         e["kf"], e["kb"] = _eyring_rate(e["bf"], SICAKLIK), _eyring_rate(e["bb"], SICAKLIK)
     return en_iyi, elle
@@ -159,6 +163,82 @@ def simetrize(en_iyi, ekle, enerji=True, enant_duzelt=True, ortalama=False):
     if enant:
         print(f"  enantiyomerleşme tepkimesi (kf = kb yapıldı): {enant:,}", flush=True)
     return yeni, degisen, eklenen
+
+
+def tur_enerjileri(klasor, en_iyi):
+    """(kimlik -> PBE0 enerjisi, kanonik SMILES -> enantiyomer çiftinin en düşük enerjisi), eV.
+    Enerjisi kayıtlı olmayan 2 bileşik birer tepkimede geçer; enerjileri o tepkimenin iki
+    engelinden bulunur: toplam E(ürün) - toplam E(giren) = ileri engel - geri engel."""
+    kimlik, ortak = {}, {}
+    bilesik = list(tsv(klasor, "compounds"))
+    for b in bilesik:
+        if b["energy_pbe0"] is not None:
+            kimlik[b["id"]] = float(b["energy_pbe0"])
+    for e in en_iyi.values():
+        eksik = [i for i in e["g"] + e["u"] if i not in kimlik]
+        if eksik:
+            assert len(eksik) == 1, eksik
+            i, isaret = eksik[0], (1 if eksik[0] in e["g"] else -1)
+            bilinen = lambda t: math.fsum(kimlik[j] for j in t if j != i)
+            kimlik[i] = isaret * (bilinen(e["u"]) - bilinen(e["g"]) - e["bf"] + e["bb"])
+    for b in bilesik:
+        if b["id"] not in kimlik:
+            continue
+        e = kimlik[b["id"]]
+        m = Chem.MolFromSmiles(b["smiles"])
+        s = kanonik(m) if m else b["smiles"]
+        for x in (s, ayna_smi(s)):
+            ortak[x] = min(e, ortak.get(x, math.inf))
+    return kimlik, ortak
+
+
+def enerji_simetrize(en_iyi, klasor, ekle, T=None):
+    """Hız sabitleri tek bir enerji kümesinden kurulur; enerjiler ayna altında değişmezdir.
+    1. Enantiyomer çifti ortak enerji alır (düşük olan: daha kararlı konformer).
+    2. Geçiş hâli enerjisi veriden geri hesaplanır: E(TS) = engel + toplam E(giren), özgün
+       enerjilerle; iki yönün verdiği değerin ortalaması. Ayna çiftinde düşük olan alınır.
+    3. Engel = E(TS) - toplam E'(giren). kf/kb = exp(-dE/kT) her tepkimede sağlanır.
+    Difüzyon sınırı tek yönü kırparsa ayrıntılı denge bozulur; bu yüzden sınır geçiş hâline
+    uygulanır: E(TS), yüksek enerjili tarafın en az `taban` üstündedir (negatif engel de kalmaz).
+    ekle=True: eksik ayna tepkimeler eklenir. Döner: kayıtlar, sayaçlar."""
+    from packages.kinetics.model import DIFFUSION_LIMIT_M_PER_S, H_EV_S, KB_EV
+    kT = KB_EV * (T or SICAKLIK)
+    on = kT / H_EV_S
+    taban = kT * math.log(on / DIFFUSION_LIMIT_M_PER_S)
+    kimlik, ortak = tur_enerjileri(klasor, en_iyi)
+    say = Counter()
+    top = lambda c: math.fsum(n * ortak[s] for s, n in sorted(c.items()))
+
+    def ts(e):
+        a = e["bf"] + math.fsum(kimlik[i] for i in e["g"])
+        b = e["bb"] + math.fsum(kimlik[i] for i in e["u"])
+        say["iki yönün geçiş hâli enerjisi > 0,01 eV farklı"] += abs(a - b) > 0.01
+        return (a + b) / 2
+
+    yeni = {}
+    for k, e in en_iyi.items():
+        if k in yeni:
+            continue
+        ak, ae = aynala_kayit(e)
+        E_ts = ts(e)
+        if ak != k and ak in en_iyi:
+            E_ts = min(E_ts, ts(en_iyi[ak]))
+            say["ayna çifti"] += 1
+        Eg, Eu = top(e["rc"]), top(e["pc"])
+        if ak == k and ae["rc"] != e["rc"]:   # enantiyomerleşme: dE = 0 (yuvarlama da olmasın)
+            Eu = Eg
+            say["enantiyomerleşme"] += 1
+        say["negatif engel"] += E_ts < max(Eg, Eu)
+        if E_ts < max(Eg, Eu) + taban:
+            E_ts = max(Eg, Eu) + taban
+            say["difüzyon sınırına alınan"] += 1
+        bf, bb = E_ts - Eg, E_ts - Eu
+        y = dict(bf=bf, bb=bb, min=min(bf, bb), kf=on * math.exp(-bf / kT), kb=on * math.exp(-bb / kT))
+        yeni[k] = dict(e, **y)
+        if ak != k and (ak in en_iyi or ekle):
+            say["eklenen"] += ak not in en_iyi
+            yeni[ak] = dict(ae, **y)
+    return yeni, say
 
 
 def model_kur(en_iyi, elle):
@@ -264,11 +344,17 @@ def main(klasor, depo, senaryolar):
     from loguru import logger
     logger.remove()
     en_iyi, elle = kayitlar(klasor)
+    if ELLESIZ:
+        elle = []
     print(f"Seçilen tepkime: {len(en_iyi):,} (+ {len(elle)} elle denge), T = {SICAKLIK} K", flush=True)
     rapor = []
     for ad in senaryolar:
         if ad == "O":
             veri, deg, ekl = en_iyi, 0, 0
+        elif ad in ("E", "EM"):
+            veri, say = enerji_simetrize(en_iyi, klasor, ekle=(ad == "EM"))
+            deg, ekl = 2 * say["ayna çifti"], say["eklenen"]
+            print(f"  {dict(say)}", flush=True)
         else:
             veri, deg, ekl = simetrize(en_iyi, ekle=ad.startswith(("S2", "M")), enerji=(ad != "M"),
                                        enant_duzelt=(ad != "S1nk"), ortalama=ad.endswith("ort"))

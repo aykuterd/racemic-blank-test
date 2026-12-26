@@ -1,10 +1,10 @@
-"""Dört senaryoyu ortak, aynaca tam tür listesinde karşılaştırır (Stanford hakem önerisi).
+"""Altı durumu ortak, aynaca tam tür listesinde karşılaştırır (Stanford hakem önerisi).
 
 Kullanım: python ayna/ortak_envanter.py <tsv> <reaction-atlas deposu> <kinetik_cikti>
 
 M ve S2 aynaca tam tür listesine (O'da eksik enantiyomerler eklenmiş) sahip. O ve S1'e aynı
 türler tepkimesiz eklenirse 1 mM'de sabit kalırlar ve öbür türlerin yörüngesi değişmez
-(eklenen tür hiçbir tepkimeye girmez). Böylece dört senaryo aynı tür listesi, aynı başlangıç
+(eklenen tür hiçbir tepkimeye girmez). Böylece bütün durumlar aynı tür listesi, aynı başlangıç
 (her tür 1 mM) ve aynı çift listesi üzerinde, yeni kinetik koşu olmadan karşılaştırılır.
 """
 import sys
@@ -18,6 +18,10 @@ from rdkit import RDLogger  # noqa: E402
 RDLogger.DisableLog("rdApp.*")
 
 
+DORT = ("O", "S1", "M", "S2")   # makalenin ilk sürümündeki durumlar
+DURUM = DORT + ("E", "EM")      # E, EM: enerji temelli simetrize (kinetik.enerji_simetrize)
+
+
 def main(tsv, depo, cikti):
     sys.path.insert(0, depo)
     import kinetik as K
@@ -29,10 +33,11 @@ def main(tsv, depo, cikti):
     p = np.array([idx[a] for a, _ in cift]); q = np.array([idx[b] for _, b in cift])
     print(f"ortak tür listesi {len(tam):,}, çift {len(cift):,}")
 
-    yol = {"O": "kinetik_O.npz", "S1": "kinetik_S1.npz", "M": "M/kinetik_M.npz", "S2": "kinetik_S2.npz"}
+    yol = {"O": "kinetik_O.npz", "S1": "kinetik_S1.npz", "M": "M/kinetik_M.npz", "S2": "kinetik_S2.npz",
+           "E": "E/kinetik_E.npz", "EM": "EM/kinetik_EM.npz"}
     smi = {"O": K.model_kur(en_iyi, elle).smiles_list}
-    smi["S1"] = smi["O"]
-    smi["M"] = smi["S2"] = tam
+    smi["S1"] = smi["E"] = smi["O"]
+    smi["M"] = smi["S2"] = smi["EM"] = tam
     Y = {}
     for ad, f in yol.items():
         d = np.load(Path(cikti) / f)
@@ -43,7 +48,7 @@ def main(tsv, depo, cikti):
         Y[ad] = (d["t"], y)
 
     print("senaryo    t(s)   ölçülen çift  medyan|ee|  >%10    ağırlıklı|ee|")
-    for ad in ("O", "S1", "M", "S2"):
+    for ad in DURUM:
         t, y = Y[ad]
         for j in (len(t) - 1,):
             a, b = y[j, p], y[j, q]
@@ -51,12 +56,15 @@ def main(tsv, depo, cikti):
             ee = np.abs(a - b)[ok] / top[ok]
             print(f"{ad:7s} {t[j]:8.0e} {ok.sum():10,d} {np.median(ee):10.3f} {100*np.mean(ee > .1):6.1f}"
                   f"  {np.abs(a - b)[ok].sum() / top[ok].sum():.3g}")
-    # her dört senaryoda ölçülebilen ortak çiftler
+    # ölçülebilen ortak çiftler: ilk dört durumda, sonra altısında (aşağıdaki kırılım altısıyla)
     ok = np.ones(len(cift), bool)
-    for ad in Y:
+    for ad in DORT:
         t, y = Y[ad]; ok &= (y[-1, p] + y[-1, q]) > 1e-12
-    print(f"dördünde de ölçülen {ok.sum():,} çift:")
-    for ad in ("O", "S1", "M", "S2"):
+    print(f"ilk dördünde ölçülen {ok.sum():,} çift")
+    for ad in ("E", "EM"):
+        t, y = Y[ad]; ok &= (y[-1, p] + y[-1, q]) > 1e-12
+    print(f"altısında da ölçülen {ok.sum():,} çift:")
+    for ad in DURUM:
         t, y = Y[ad]; a, b = y[-1, p][ok], y[-1, q][ok]
         ee = np.abs(a - b) / (a + b)
         print(f"  {ad:3s} medyan {np.median(ee):.3f}  >%10 %{100*np.mean(ee > .1):.1f}  "
@@ -66,7 +74,7 @@ def main(tsv, depo, cikti):
     tam_o = np.array([a in o_var and b in o_var for a, b in cift])
     for etiket, m in (("O'da iki eşi de olan", tam_o & ok), ("O'da bir eşi eksik", ~tam_o & ok)):
         print(f"{etiket} ({m.sum():,} çift):")
-        for ad in ("O", "S1", "M", "S2"):
+        for ad in DURUM:
             t, y = Y[ad]; a, b = y[-1, p][m], y[-1, q][m]
             ee = np.abs(a - b) / (a + b)
             print(f"  {ad:3s} medyan {np.median(ee):.3f}  >%10 %{100*np.mean(ee > .1):.1f}")

@@ -1,6 +1,6 @@
 """makale_A.md -> makale_A.html -> makale_A.pdf (Chrome headless, MathJax).
 
-Kullanım: python makale_A/pdf_yap.py   (markdown + pymdown-extensions gerekir)
+Kullanım: python makale_A/pdf_yap.py [makale_A_jcim]   (markdown + pymdown-extensions gerekir)
 """
 import re
 import subprocess
@@ -11,9 +11,10 @@ import markdown
 import yaml
 
 D = Path(__file__).resolve().parent
+AD = sys.argv[1] if len(sys.argv) > 1 else "makale_A"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
-metin = (D / "makale_A.md").read_text()
+metin = (D / f"{AD}.md").read_text()
 _, bas, govde = metin.split("---\n", 2)
 m = yaml.safe_load(bas)
 
@@ -24,6 +25,7 @@ sira = list(dict.fromkeys(re.findall(r"\[\^(\w+)\]", govde)))
 assert set(sira) == set(tanim), set(sira) ^ set(tanim)
 govde += "\n" + "".join(f"[^{k}]:{tanim[k]}\n" for k in sira)
 
+assert "@@" not in metin, "doldurulmamış yer var: " + str(re.findall(r"@@\w+@@", metin))
 html = markdown.markdown(
     govde,
     extensions=["footnotes", "tables", "pymdownx.arithmatex"],
@@ -75,9 +77,13 @@ th {{ border-bottom: 1pt solid #191919; }}
 {html}
 </body></html>"""
 
-h = D / "makale_A.html"
+# ACS: TOC grafiği kaynakçadan sonra, ayrı son sayfada
+if m.get("toc"):
+    sayfa = sayfa.replace("</body>", f'<div style="break-before: page; text-align: center"><h2>{m.get("toc_baslik", "For Table of Contents Only")}</h2><img src="{m["toc"]}" style="width: {m.get("toc_genislik", "3.25in")}"><p>{m.get("toc_metin", "")}</p></div></body>')
+
+h = D / f"{AD}.html"
 h.write_text(sayfa)
-pdf = D / "makale_A.pdf"
+pdf = D / f"{AD}.pdf"
 subprocess.run(
     [CHROME, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
      "--virtual-time-budget=20000", f"--print-to-pdf={pdf}", h.as_uri()],

@@ -1,0 +1,6 @@
+{'OC(O)O': 1} -> {'[HH]': 1, 'O=C([O-])O': 1}: ln(kf/kb) -8.29, -dE/kT 446.01, fark 454.3
+{'O=C=O': 1, 'O': 1} -> {'OC(O)O': 1}: ln(kf/kb) -10.38, -dE/kT -480.80, fark 470.4
+{'[HH]': 1, 'O': 1} -> {'[OH3+]': 1}: ln(kf/kb) 23.03, -dE/kT -141.04, fark 164.1
+{'O': 1} -> {'[HH]': 1, '[OH-]': 1}: ln(kf/kb) -29.35, -dE/kT -98.71, fark 69.4
+EM, elle hariç: n=29,572, >1 kT: 0, en büyük 1.4e-08 kT
+EM, elle dahil: n=29,576, >1 kT: 128, en büyük 57 kT
