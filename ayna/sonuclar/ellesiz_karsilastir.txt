@@ -1,0 +1,18 @@
+EM: tür 15,397, 1e8 s çift 3217, >%10 en çok 0.0, tek çift en büyük (her an) 1e-12, ağırlıklı en büyük 6e-16
+ellesiz: tür 15,395, 1e8 s çift 3218, >%10 en çok 0.0, tek çift en büyük (her an) 7.9e-13, ağırlıklı en büyük 3.3e-16
+ellesiz ayrıntılı denge (sınırdakiler dahil): n=29,572, >1 kT 0, en büyük 1.4e-08 kT
+ortak olmayan türler: {'[OH3+]', 'OC(O)O'}
+çift, O'da olan: n=1,150, >2 kat %0.0, >10 kat %0.0, medyan oran 1.000
+çift, hepsi: n=3,218, >2 kat %0.1, >10 kat %0.0, medyan oran 1.000
+akiral: n=3,824, >2 kat %0.0, >10 kat %0.0, medyan oran 1.000
+gliseraldehit: EM 3.47e-04, ellesiz 3.46e-04
+eritroz: EM 8.92e-03, ellesiz 8.91e-03
+treoz: EM 7.93e-03, ellesiz 7.92e-03
+eritruloz: EM 2.10e-02, ellesiz 2.10e-02
+glikolaldehit: EM 1.40e-05, ellesiz 1.40e-05
+dihidroksiaseton: EM 2.13e-03, ellesiz 2.13e-03
+O: EM 3.35e-09, ellesiz 3.30e-09
+[HH]: EM 1.98e-20, ellesiz 2.46e-21
+[OH-]: EM 1.98e-17, ellesiz 1.33e-17
+O=C=O: EM 2.42e-02, ellesiz 2.42e-02
+O=C([O-])O: EM 8.81e-10, ellesiz 8.58e-10

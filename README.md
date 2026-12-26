@@ -44,6 +44,8 @@ python ayna/enerji_denetimi.py                        # audits of E and EM (argu
 python ayna/rasemat_toplami.py                        # changes in racemate sums (see file header)
 python ayna/v2_analiz.py <tsv> <reaction-atlas> <out> # numbers of the revised manuscript
 python ayna/elle_denge.py <tsv> <reaction-atlas>      # manual equilibria against the shared energies
+KINETIK_ELLESIZ=1 KINETIK_CIKTI=<out>/EM_ellesiz python ayna/kinetik.py <tsv> <reaction-atlas> EM   # EM without the manual equilibria
+python ayna/ellesiz_karsilastir.py <tsv> <reaction-atlas> <out>   # compares the two EM runs
 python ayna/ortak_kume.py <data>                      # O vs S1 on common pairs (<data> holds tsv/, ra/, kinetik_cikti/)
 python ayna/artan_ciftler.py <tsv> <reaction-atlas> <out>
 python ayna/hakem_analizleri.py <tsv> <reaction-atlas> <out>     # barrier sources, equilibrium ee, ee clusters
@@ -64,7 +66,8 @@ Each kinetic run integrates to 10^8 s and takes 45 to 80 minutes on a laptop.
 
 - `ayna/sonuclar/`: per-compound, per-reaction and per-transition-state tables.
 - `results/kinetik/`: ee time series and summaries for O, S1, S2 (`kinetik_*.npz`,
-  `kinetik_ee.csv`), M (`M/`), E (`E/`) and EM (`EM/`), so the figures can be redrawn without rerunning the kinetics.
+  `kinetik_ee.csv`), M (`M/`), E (`E/`), EM (`EM/`) and EM
+  without the manual equilibria (`EM_ellesiz/`), so the figures can be redrawn without rerunning the kinetics.
 - `results/duyarlilik/`: ee summaries of the sensitivity runs.
 - `makale_A/sekiller/`: Figures 1 to 4 (PNG and PDF; `v2_*` belong to the revised manuscript), `makale_A/sayilar.txt`: numbers quoted in the text.
 

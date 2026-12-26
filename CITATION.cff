@@ -6,8 +6,8 @@ authors:
     given-names: "Cem Aykut"
     orcid: "https://orcid.org/0009-0007-7033-6422"
     affiliation: "Independent researcher"
-version: "1.1.0"
-date-released: "2026-12-19"
+version: "1.2.0"
+date-released: "2026-12-26"
 license: MIT
 repository-code: "https://github.com/aykuterd/racemic-blank-test"
 keywords:
