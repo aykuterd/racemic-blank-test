@@ -115,6 +115,10 @@ For detailed balance we fitted one set of species energies $G$ to $\ln(k_\mathrm
 
 To compare the treatments on equal footing, we evaluated all six on a common species list: the 15,397 species of the mirror-closed models, each at 1 mM. In O, S1 and E the enantiomers added by closure take part in no reaction, so they stay at 1 mM and leave the trajectories of the other species unchanged. All treatments then share the same species, initial composition and 4,706 enantiomer pairs, of which 1,504 are native.
 
+### 2.8 Use of AI tools
+
+The author used Claude (Anthropic; Claude Opus 5.5, Claude Opus 5.6, Claude Sonnet 5.5 and Claude Sonnet 5.6, through Claude Code) to write and run the analysis code, including the code that draws the figures, to search and read the literature and to draft and edit the manuscript, including the revisions after simulated peer review. Draft versions were also reviewed by AI tools (Claude, including a simulated panel of five reviewers, Gemini 4 Hydrogen and the Stanford Agentic Reviewer). The author directed the study, checked the results and the text, and takes full responsibility for the content. No AI tool is listed as an author.
+
 ## 3. Results
 
 ### 3.1 Missing mirror images
@@ -264,13 +268,11 @@ A computed reaction network can be checked for false chirality before any chiral
 
 ## Author Contributions
 
-C. A. Erdoğdu: conceptualization, methodology, software, formal analysis, investigation, visualization, writing (original draft, review and editing), carried out with the AI tools described in the Acknowledgements.
+C. A. Erdoğdu: conceptualization, methodology, software, formal analysis, investigation, visualization, writing (original draft, review and editing), carried out with the AI tools described in Section 2.8.
 
 ## Acknowledgements
 
 We thank the ReactionAtlas authors for releasing their network, code and force field openly; this audit would not have been possible otherwise. This research received no external funding.
-
-The author used Claude (Anthropic; Claude Opus 5.5, Claude Opus 5.6, Claude Sonnet 5.5 and Claude Sonnet 5.6, through Claude Code) to write and run the analysis code, including the code that draws the figures, to search and read the literature and to draft and edit the manuscript, including the revisions after simulated peer review. Draft versions were also reviewed by AI tools (Claude, including a simulated panel of five reviewers, Gemini 4 Hydrogen and the Stanford Agentic Reviewer). The author directed the study, checked the results and the text, and takes full responsibility for the content. No AI tool is listed as an author.
 
 ## Conflict of Interest
 
